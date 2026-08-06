@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>배산가든 갈비수육 인플루언서 파인더</title>
+  <style>
+    :root { --ink:#17211d; --green:#275445; --cream:#f5f0e6; --gold:#c7994a; --line:#ddd6c8; --muted:#6d756f; --white:#fff; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; overflow-x:hidden; color:var(--ink); background:var(--cream); font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif; }
+    a { color:inherit; }
+    button, input, select { font:inherit; }
+    .shell { width:min(1380px,calc(100% - 32px)); margin:0 auto; }
+    header { position:sticky; top:0; z-index:10; border-bottom:1px solid rgba(255,255,255,.13); color:#fff; background:rgba(23,33,29,.96); backdrop-filter:blur(12px); }
+    .nav { min-height:64px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .brand { font-weight:850; letter-spacing:-.04em; }
+    .nav small { color:rgba(255,255,255,.64); }
+    .hero { color:#fff; background:linear-gradient(135deg,#17211d 0%,#275445 62%,#806239 100%); }
+    .hero-grid { display:grid; grid-template-columns:1.5fr .75fr; gap:28px; align-items:end; padding:56px 0 50px; }
+    .hero-grid > * { min-width:0; }
+    .eyebrow { margin-bottom:12px; color:#dfbf82; font-size:12px; font-weight:850; letter-spacing:.16em; }
+    h1 { max-width:830px; margin:0 0 17px; font-size:clamp(35px,6vw,72px); line-height:1.02; letter-spacing:-.065em; }
+    .hero p { max-width:770px; margin:0; color:rgba(255,255,255,.72); line-height:1.75; }
+    .hero-note { padding:20px; border:1px solid rgba(255,255,255,.17); border-radius:18px; background:rgba(255,255,255,.08); }
+    .hero-note strong { display:block; margin-bottom:8px; color:#f0d399; }
+    .hero-note span { color:rgba(255,255,255,.7); font-size:13px; line-height:1.65; }
+    main { padding:28px 0 60px; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:22px; }
+    .stat { padding:20px; border:1px solid var(--line); border-radius:17px; background:#fff; box-shadow:0 8px 28px rgba(35,45,39,.05); }
+    .stat-label { color:var(--muted); font-size:12px; font-weight:800; }
+    .stat-value { margin-top:9px; font-size:35px; font-weight:900; letter-spacing:-.05em; }
+    .stat-value small { margin-left:4px; color:var(--muted); font-size:13px; }
+    .panel { border:1px solid var(--line); border-radius:20px; background:#fff; overflow:hidden; box-shadow:0 10px 35px rgba(35,45,39,.06); }
+    .panel-head { display:flex; align-items:flex-end; justify-content:space-between; gap:15px; padding:24px; border-bottom:1px solid var(--line); }
+    .panel-head h2 { margin:0; font-size:25px; letter-spacing:-.04em; }
+    .panel-head p { margin:7px 0 0; color:var(--muted); font-size:13px; }
+    .download { padding:11px 15px; border:0; border-radius:11px; color:#fff; background:var(--green); cursor:pointer; font-weight:800; }
+    .filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding:16px 24px; border-bottom:1px solid var(--line); background:#fbfaf7; }
+    .filters .field:first-child { grid-column:span 2; }
+    .field label { display:block; margin-bottom:6px; color:var(--muted); font-size:11px; font-weight:800; }
+    .field input, .field select { width:100%; height:42px; padding:0 11px; border:1px solid var(--line); border-radius:10px; color:var(--ink); background:#fff; }
+    .summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 24px; color:var(--muted); font-size:13px; }
+    .summary strong { color:var(--green); }
+    .reset { border:0; color:var(--green); background:transparent; cursor:pointer; font-weight:800; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; min-width:1780px; border-collapse:collapse; }
+    th { padding:12px 16px; color:var(--muted); background:#f3f1eb; font-size:11px; text-align:left; }
+    td { padding:14px 16px; border-top:1px solid #eeeae2; vertical-align:middle; font-size:13px; }
+    tbody tr:hover { background:#fbfaf5; }
+    .handle-link { color:#143e32; font-weight:900; text-decoration:none; }
+    .handle-link:hover { text-decoration:underline; }
+    .name { max-width:240px; color:var(--muted); font-size:12px; }
+    .num { font-variant-numeric:tabular-nums; font-weight:800; }
+    .badge { display:inline-flex; padding:5px 8px; border-radius:999px; font-size:11px; font-weight:850; white-space:nowrap; }
+    .confirmed { color:#17603e; background:#dcf2e5; }
+    .estimated { color:#76551b; background:#f7e9c9; }
+    .unknown { color:#5d6470; background:#e8eaf0; }
+    .business { color:#8a4335; background:#f5ddd7; }
+    .decision-pill { display:inline-flex; padding:6px 9px; border-radius:999px; font-size:11px; font-weight:900; white-space:nowrap; }
+    .decision-immediate { color:#fff; background:#17603e; }
+    .decision-reserve { color:#6c4a0f; background:#f5dda9; }
+    .decision-observe { color:#4d5664; background:#e7eaf0; }
+    .decision-excluded { color:#8a4335; background:#f5ddd7; }
+    .score-box { min-width:54px; font-size:20px; font-weight:950; color:var(--green); }
+    .score-box small { color:var(--muted); font-size:10px; }
+    .report-summary { margin:28px 0 20px; padding:26px; border-radius:22px; color:#fff; background:#17211d; }
+    .report-summary h2 { margin:0 0 8px; font-size:28px; }
+    .report-summary p { margin:0; color:rgba(255,255,255,.7); line-height:1.65; }
+    .report-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:20px; }
+    .report-kpi { padding:16px; border:1px solid rgba(255,255,255,.14); border-radius:14px; background:rgba(255,255,255,.07); }
+    .report-kpi strong { display:block; font-size:30px; color:#f0d399; }
+    .report-kpi span { font-size:12px; color:rgba(255,255,255,.65); }
+    .method { margin-bottom:22px; padding:22px; border:1px solid var(--line); border-radius:18px; background:#fff; }
+    .method h2 { margin:0 0 6px; font-size:22px; }
+    .method > p { margin:0 0 16px; color:var(--muted); font-size:13px; }
+    .method-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+    .method-item { padding:13px; border-radius:12px; background:#f7f4ed; font-size:12px; line-height:1.5; }
+    .method-item strong { display:block; color:var(--green); font-size:14px; }
+    details { max-width:320px; }
+    summary { color:var(--green); cursor:pointer; font-weight:800; }
+    .ig-button { display:inline-flex; padding:8px 11px; border-radius:9px; color:#fff; background:#222; text-decoration:none; font-size:12px; font-weight:850; }
+    .cards { display:none; padding:12px; }
+    .card { padding:16px; border:1px solid var(--line); border-radius:15px; background:#fff; }
+    .card + .card { margin-top:10px; }
+    .card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .card-meta { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:14px 0; color:var(--muted); font-size:12px; }
+    .card-evidence { margin-bottom:13px; color:#4f5852; font-size:12px; line-height:1.55; }
+    .empty { display:none; padding:48px; color:var(--muted); text-align:center; }
+    footer { padding:0 0 30px; color:var(--muted); font-size:12px; text-align:center; }
+    @media (max-width:980px) { .hero-grid{grid-template-columns:1fr}.stats,.report-grid{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}.filters .field:first-child{grid-column:1/-1}.method-grid{grid-template-columns:1fr 1fr} }
+    @media (max-width:680px) { .shell{width:min(100% - 20px,1380px)}.nav small{display:none}.hero-grid{padding:40px 0}.stats,.report-grid{grid-template-columns:1fr 1fr}.stat{padding:16px}.stat-value{font-size:28px}.panel-head{align-items:flex-start;flex-direction:column}.filters{grid-template-columns:1fr;padding:14px}.filters .field:first-child{grid-column:auto}.method-grid{grid-template-columns:1fr}.table-wrap{display:none}.cards{display:block}.summary{padding:12px 15px} }
+  </style>
+</head>
+<body>
+  <header><div class="shell nav"><div class="brand">BAESAN GARDEN · IG FINDER</div><small>공개 계정 수집 기준일 2026년 8월 6일</small></div></header>
+  <section class="hero">
+    <div class="shell hero-grid">
+      <div><div class="eyebrow">BAESAN GARDEN · PAID CREATOR SHORTLIST</div><h1>유료 섭외<br>최종 후보</h1><p>공개 후보 110개를 다시 수집하고 고정 게시물을 제거한 뒤, 최근 음식 콘텐츠의 절대 좋아요·릴스 조회수와 익산 성과를 검증했습니다. 인원수를 채우지 않고 외주비를 맡길 기준을 통과한 계정만 표시합니다.</p></div>
+      <div class="hero-note"><strong>대표자 의사결정 범위</strong><span>AI가 후보 탐색·검증·점수화·우선순위·제안 조건을 결정했습니다. 대표자는 최종 섭외와 예산만 승인하면 됩니다. 계정명이나 ‘인스타 열기’를 누르면 Chrome의 Instagram 프로필로 이동합니다. 이번 수집에서 발견된 공개 계정이며 Instagram 전체 계정 목록이 아닙니다.</span></div>
+    </div>
+  </section>
+  <main class="shell">
+    <section class="report-summary" id="reportSummary" aria-label="유료 섭외 최종 후보">
+      <h2>유료 섭외 최종 후보</h2>
+      <p>엄격한 규모·절대 성과·최근 활동 관문을 모두 적용했습니다. 기준 통과자만 표시하며, 통과 인원을 임의로 늘리지 않습니다.</p>
+      <div class="report-grid">
+        <article class="report-kpi"><strong>110</strong><span>재검증 계정</span></article>
+        <article class="report-kpi"><strong id="statPassed">0</strong><span>최종 통과</span></article>
+        <article class="report-kpi"><strong id="statPriority">0</strong><span>우선 유료 섭외</span></article>
+        <article class="report-kpi"><strong id="statConditional">0</strong><span>조건부 섭외</span></article>
+      </div>
+    </section>
+    <section class="method" aria-label="AI 평가 방법론">
+      <h2>배산가든 전용 검증 기준</h2>
+      <p>팔로워 5,000명, 최근 30일 4개, 음식 콘텐츠 6개, 음식 릴스 1만 회 또는 좋아요 100개가 기본 관문입니다. 3천~5천 명은 훨씬 높은 성과 예외를 모두 충족해야 합니다. 대표자는 최종 섭외와 예산만 승인합니다.</p>
+      <div class="method-grid">
+        <div class="method-item"><strong>30점</strong>검증된 실제 도달력</div>
+        <div class="method-item"><strong>20점</strong>익산 고객 영향 가능성</div>
+        <div class="method-item"><strong>15점</strong>갈비수육·고기 적합성</div>
+        <div class="method-item"><strong>15점</strong>콘텐츠 제작 완성도</div>
+        <div class="method-item"><strong>10점</strong>최근 활동·협업 실행력</div>
+        <div class="method-item"><strong>10점</strong>광고비 효율·위험</div>
+      </div>
+    </section>
+    <section class="panel" id="candidates">
+      <div class="panel-head"><div><h2>통과 계정 상세</h2><p>최근 30일 집계: 2026.07.08 ~ 2026.08.06 · 음식 콘텐츠만 분리 · 절대 성과 중앙값 기준</p></div><button class="download" type="button" onclick="downloadCsv()">최종 후보 CSV</button></div>
+      <div class="filters">
+        <div class="field"><label for="searchInput">계정 검색</label><input id="searchInput" type="search" placeholder="아이디·이름·근거 검색" oninput="applyFilters()"></div>
+        <div class="field"><label for="decisionFilter">유료 섭외 판정</label><select id="decisionFilter" onchange="applyFilters()"><option value="all">전체 통과자</option><option value="우선 유료 섭외">우선 유료 섭외</option><option value="조건부 섭외">조건부 섭외</option></select></div>
+        <div class="field"><label for="sortSelect">정렬</label><select id="sortSelect" onchange="applyFilters()"><option value="rankAsc" selected>AI 추천 순</option><option value="scoreDesc">AI 점수 높은 순</option><option value="viewsDesc">음식 릴스 조회수 순</option><option value="likesDesc">음식 좋아요 순</option><option value="followersDesc">팔로워 많은 순</option></select></div>
+      </div>
+      <div class="summary"><span><strong id="resultCount">0</strong>개 계정 표시</span><button class="reset" type="button" onclick="resetFilters()">필터 초기화</button></div>
+      <div class="table-wrap"><table><thead><tr><th>순위</th><th>판정</th><th>점수</th><th>Instagram</th><th>팔로워</th><th>최근 30일</th><th>음식 릴스 조회수 중앙값</th><th>음식 좋아요 중앙값</th><th>익산 음식 성과</th><th>선정 근거·위험</th><th>권장 제안</th><th>링크</th></tr></thead><tbody id="accountRows"></tbody></table></div>
+      <div class="cards" id="accountCards"></div>
+      <div class="empty" id="emptyState">조건에 맞는 계정이 없습니다.</div>
+    </section>
+  </main>
+  <footer class="shell">배산가든 갈비수육 캠페인 · 공개 정보 기반 AI 의사결정 자료 · 계약 직전 조건 및 계정 상태 재확인</footer>
+  <script id="influencer-data" type="application/json">
+[
+  {
+    "handle": "tasty.iksan",
+    "name": "익산맛집",
+    "followers": 106777,
+    "posts": null,
+    "region": "익산",
+    "regionGroup": "익산 직접",
+    "evidence": "익산 맛집·카페·술집 로컬 미디어",
+    "accountType": "개인·크리에이터",
+    "status": "확인",
+    "sourceUrl": "https://www.instagram.com/tasty.iksan/",
+    "last30Uploads": 9,
+    "activityCheckedAt": "2026-08-06T09:07:50.446Z",
+    "activityStatus": "확인",
+    "accountClass": "개인 크리에이터",
+    "recentPostCount": 12,
+    "iksanMentions": 12,
+    "foodPosts": 8,
+    "meatPosts": 5,
+    "reelsCount": 4,
+    "medianLikes": 773,
+    "medianComments": 25,
+    "medianViews": 62251,
+    "engagementRate": 0.75,
+    "contactOpen": false,
+    "adPosts": 1,
+    "disclosurePosts": 0,
+    "recentExamples": [
+      {
+        "date": "2026-08-06",
+        "type": "게시물",
+        "caption": "연예인도 다녀간 함흥냉면 끝판왕! 16년 경력 함흥냉면 장인이 만드는 익산 신상 찐맛집 등장✨노하우를 그대로 담아낸 기대 이상 “익산 함흥냉면!!” 99% 고구마",
+        "url": "https://www.instagram.com/p/DbsILsMlIyG/"
+      },
+      {
+        "date": "2026-08-06",
+        "type": "릴스",
+        "caption": "근교 보령에 있는 2000평 초대형 가구 할인매장️ 여기는 무려 80여개 브랜드의 가구들이 한 공간에 쫙 전시되어 있어서 여러군데 돌아다닐!! 필요없이 내가 직접",
+        "url": "https://www.instagram.com/p/Dbrl4N4Pf9n/"
+      }
+    ],
+    "evidenceCheckedAt": "2026-08-06T09:41:24.426Z",
+    "eligible": true,
+    "exclusionReasons": [],
+    "scores": {
+      "reach": 26,
+      "locality": 20,
+      "menuFit": 12,
+      "production": 10,
+      "execution": 6,
+      "efficiencyRisk": 3
+    },
+    "totalScore": 77,
+    "confidence": "A",
+    "scoreBand": "예비권",
+    "riskFlags": [
+      "협찬 표시 확인 필요"
+    ],
+    "selectionReason": "음식 릴스 중앙값 62,251회·좋아요 725개, 총점 77점",
+    "recommendedOffer": "식사 제공 + 40만~50만원 협상 · 릴스 1회 + 스토리 1회",
+    "recommendedContent": "갈비수육 릴스 1회 + 스토리 1회 · 30일 유지",
+    "overallRank": 1,
+    "aiGrade": "B 추천",
+    "decision": "우선 유료 섭외",
+    "decisionRank": 8,
+    "accessible": true,
+    "profileVerified": true,
+    "profileFollowers": 106777,
+    "profileFollowing": null,
+    "biography": "",
+    "recentPosts": [
+      {
+        "id": "3957574160293858438_10185251759",
+        "dateEpoch": 1785999625,
+        "date": "2026-08-06",
+        "type": "게시물",
+        "caption": "연예인도 다녀간 함흥냉면 끝판왕! 16년 경력 함흥냉면 장인이 만드는 익산 신상 찐맛집 등장✨노하우를 그대로 담아낸 기대 이상 “익산 함흥냉면!!” 99% 고구마 전분으로 직접 제면한 면발이라 더 맛있는 식감에육수부터 면,고기까지 모두 직접 만들어서 한입 먹는 순간 왜 맛집인지 바로 납득 된다... 비빔냉면 다대기&신선한 채소와 과일을 직접 갈아 만든 수제 양념이라 감칠맛이 제대로다!! 직화제육까지 세트로 주문하면 조합은 말해 뭐해…✨비주얼 메뉴 라인업! 연예인 최불암,유준상, 이홍렬, 김기천, 임대호, 이재은,이건주까지 다녀간 검증된 맛집!오늘 달려가자 !!! 4월 14일 익산 이전 오픈! 익산함흥냉면 전북 익산시 마한로 131 #함흥냉면맛집 #익산냉면 #익산함흥냉면 #함흥냉면맛집 #여름냉면",
+        "likes": 38,
+        "comments": 13,
+        "views": 0,
+        "isFood": true,
+        "isMeat": true,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DbsILsMlIyG/"
+      },
+      {
+        "id": "3957423288488951655_10185251759",
+        "dateEpoch": 1785981600,
+        "date": "2026-08-06",
+        "type": "릴스",
+        "caption": "근교 보령에 있는 2000평 초대형 가구 할인매장️ 여기는 무려 80여개 브랜드의 가구들이 한 공간에 쫙 전시되어 있어서 여러군데 돌아다닐!! 필요없이 내가 직접 앉아보고 만져보면서 한번에 비교가 가능해서 좋은데 소파부터 침대, 식탁 등✨ 가성비 제품은 물론이고 프리미엄 가구까지 종류도 엄청 다양하다고..국내 외 유명 인기 브랜드 가구도 최대 70% 할인된 가격으로 만나볼수도 있다고 하니 가구 알아보고 있다면 여기는 무조건 저장해놓기!! #익산근교 #보령 #보령가구마을 #할인매장 #초대형 충남 보령시 명해로 117 보령가구마을",
+        "likes": 32,
+        "comments": 14,
+        "views": 10728,
+        "isFood": false,
+        "isMeat": false,
+        "isIksan": true,
+        "isAd": true,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/Dbrl4N4Pf9n/"
+      },
+      {
+        "id": "3956733368629146321_10185251759",
+        "dateEpoch": 1785899395,
+        "date": "2026-08-05",
+        "type": "게시물",
+        "caption": "익산 요리대회 상금 3천만원 스케일!? 익산 요리왕들 주목!!여기모여!! 실력 펼칠 기회 등장했다ㅋㅋㅋ 'NS푸드페스타 2026 익산' 상금이 무려 >>3천만원ㄷㄷ<< 참가 자격 제한 없이 2인 1팀 이라면 누구나 도전 가능하고 참가 주제는 자연의 신선한 식재료로 만든 밀키트 구성!!! 3천만원 주인공 되러 달려가자~ *자세한 일정은 이미지 참고 부탁드립니다. 일반부문 참가자 모집 ~ 2026. 08. 23.(토) 본선 진출팀 발표 2026. 09. 01.(화) 행사 일정 2026. 10. 16.(금) ~ 10. 17.(토) 행사 장소 익산시 함열읍 하림 퍼스트키친(익산제4산업단지) ‍‍ 가족부문 참가자 모집은 8월 27일(목)부터 별도로 진행될 예정 #NS푸드페스타 #푸드페스타 #익산페스티벌 #익산대회 #요리대회",
+        "likes": 790,
+        "comments": 22,
+        "views": 0,
+        "isFood": true,
+        "isMeat": false,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DbpJAj8EzLR/"
+      },
+      {
+        "id": "3955248782992767676_10185251759",
+        "dateEpoch": 1785722419,
+        "date": "2026-08-03",
+        "type": "게시물",
+        "caption": "꽃삼겹 레전드!? 대패 단골 찐맛집 익산에서 대패삼겹살 먹는다면 여기 무조건 저장가성비까지 챙기고 맛까지 제대로 잡은 익산 찐 맛집>>꼬들대패<<등장했다!! 고기 좋아하는 사람들은 한 번 가면 단골 됨 100% 국내산 한돈 특수부위를 급랭해서 식감이 쫀득 쫀득한 꼬들대패 밥도둑 그자체!!! 꽃삼겹대패까지 취향대로 즐기고✨ 게다가 삼겹대패가 3,900원부터 시작이라 부담 없이 배부르게 먹기 좋고! 30여 가지 셀프바 이용 가능! 대패만 있는 곳이 아니라 막창, 껍데기, 양념갈비까지 다양해서 회식이나 가족 외식 장소로도 딱 좋음마지막은 간장계란밥 하나 주문해서 남은 고기 넣고 볶아 먹으면 최고달려가자!!! 꼬들대패 전북 익산시 하나로 443 #대패맛집 #익산삼겹살 #익산고깃집 #익산회식 #꼬들대패",
+        "likes": 580,
+        "comments": 14,
+        "views": 0,
+        "isFood": true,
+        "isMeat": true,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/Dbj3c_0lHq8/"
+      },
+      {
+        "id": "3953074499112179914_10185251759",
+        "dateEpoch": 1785463205,
+        "date": "2026-07-31",
+        "type": "릴스",
+        "caption": "익산하면 떠오르는 치킨집 다사랑치킨 아시나요⁉️ 먹방유튜버 쯔양도 다녀간 익산에서 유명하다는 전설의 다사랑치킨..모르는 사람이 없을 정도인데 기본으로 콘치즈는 물론 알새우칩 과자까지 주심ㅠ @@치킨도 겉바속촉 대박임 올만에 가실? ㄱㄱ #익산 #익산맛집 #쯔양유튜버 #다사랑치킨 #쯔양",
+        "likes": 1636,
+        "comments": 69,
+        "views": 91930,
+        "isFood": true,
+        "isMeat": false,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DbcJFAKPJjK/"
+      },
+      {
+        "id": "3952349844443494087_10185251759",
+        "dateEpoch": 1785376802,
+        "date": "2026-07-30",
+        "type": "게시물",
+        "caption": "✨익산 냉면 원탑!? 함흥냉면 찐맛집✨ 16년 경력 함흥냉면 장인이 만드는 익산 신상맛집✨16년 노하우가 그대로 담긴 >익산 함흥냉면<등장!! 밀가루는 전혀 넣지 않고 99% 고구마 전분만 사용해 직접 제면한 면발이라 쫄깃함이 확실히 다르다는 말이 절로 나옴육수부터 면, 고기까지 전부 직접 만들어서 더 비주얼 맛집 그자체! 게다가 비빔냉면 다대기 역시신선한 야채와 과일을 직접 갈아 만든 수제 양념이라 감칠맛이 대박함께 나오는 얼갈이 곰탕 육수는 시원하고 깔끔! 직화제육까지 세트로 주문 가자!수제만두도 먹으면 레전드 완성!연예인 최불암,유준상, 이홍렬, 김기천,임대호, 이재은, 이건주, 고전유성,등 많은 연예인들도 다녀간 벽면 사인만 봐도 인정하는 찐맛집 달려가자!!✨ 4월 14일 익산으로 이전 오픈! 익산함흥냉면 전북 익산시 마한로 131 #냉면맛집 #익산함흥냉면 #함흥냉면 #익산냉면 #익산맛집추천",
+        "likes": 609,
+        "comments": 16,
+        "views": 0,
+        "isFood": true,
+        "isMeat": true,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DbZkT46H_bH/"
+      },
+      {
+        "id": "3951625230790674585_10185251759",
+        "dateEpoch": 1785290405,
+        "date": "2026-07-29",
+        "type": "릴스",
+        "caption": "익산 현지인들 다 아는 추억의 도너츠 찐맛집ㅠ 이 자리에서만 오랜기간동안 운영해온 이곳은.. 가격이 다 2천원 이상을 안넘는 착한 가격인데 취향별로 햄롤, 고로케, 팥도너츠, 꽈배기, 찹쌀 도너츠, 미니찹쌀도너츠 등 다양하게 고를수 있고 달달구리한 설탕이 발라진 도너츠는 진짜 존맛 #익산 #도너츠 #익산맛집 #착한가격 #머거본도너츠 전북 익산시 고봉로18길 97 머거본 도너츠",
+        "likes": 725,
+        "comments": 23,
+        "views": 32571,
+        "isFood": true,
+        "isMeat": false,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DbW_jX2v8iZ/"
+      },
+      {
+        "id": "3948152271074604480_10185251759",
+        "dateEpoch": 1784876449,
+        "date": "2026-07-24",
+        "type": "게시물",
+        "caption": "역대급 스케일 쇼핑 핫플 등장! 익산에 새로운 쇼핑 핫플 등장!? >>만세식자재마트 & 창고형 뷰티아울렛 오프뷰티가 드디어 7월 24일(금) GRAND OPEN!✨ 식자재부터 신선식품, 생활용품은 물론 국내 최초 도심형 뷰티아울렛 오프뷰티까지! 한곳에서 장보고, 쇼핑하고, 뷰티까지 모두 해결 ( 싱싱한 수산 · 회&초밥 / 명품 품질의 정육 / 엄선한 채소·과일· 신선식품 / ️ 다양한 공산품 / 애견용품 · 생활용품 · 생활가전 · 업소용품(2층생활잡화코너)) 구매한 회와 고기(2층 정육식당 & 회센터 식사 가능) OFF BEAUTY 국내 최초 도심형 뷰티아울렛✨ 해외 명품부터 인기 K-뷰티 브랜드까지 뷰티템 만날 기회! ☕ 디저트카페 Bake146 & 감성 가득 오브제 소품샵도 함께 오픈! 8월 중 오픈 예정 (️ 한식뷔페/ 정육식당 / 회센터) 오픈 이벤트 7월 24일 ~ 8월 4일 (12일간) 요식업·휴게음식점 사업자 회원 등록 시 50,000포인트 지급! 익산시 배산로 146 (모현동) 영업시간 : 오전 7시 ~ 오후 10시 (※ 7월 24일 오픈 당일만 오전 10시 오픈) 365일 연중무휴 입점문의 : 063-837-0255 #익산쇼핑 #익산마트 #만세식자재마트 #오프뷰티 #창고형뷰티아울렛",
+        "likes": 756,
+        "comments": 38,
+        "views": 0,
+        "isFood": true,
+        "isMeat": true,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DbKp5KEjbXA/"
+      },
+      {
+        "id": "3948001105288264035_10185251759",
+        "dateEpoch": 1784858428,
+        "date": "2026-07-24",
+        "type": "게시물",
+        "caption": "전북에서 아프면 가야 할 병원.zip 갑자기 아플 때 어느 병원으로 가야 할지 헤매지 않도록✨전북 주요 병원 정보 모아왔습니다혹시 모를 상황에 대비해 미리 지인에게 공유&저장해두기!!! 원광대학교병원 ✅익산 소재 상급종합병원 전북대학교병원 ✅전주 소재 상급종합병원 새강병원 ✅정형외과 진료, 365일 24시 응급실 운영 익산병원 ✅종합병원, 응급의료기관 전북특별자치도 군산의료원 ✅공립 종합병원, 지역거점 공공병원 예수병원 ✅1898년 설립된 대학병원급 의료기관 대자인병원 ✅종합병원, 지역응급의료센터 전주병원 ✅평일 야간진료, 응급의료센터 365일 24시간 운영 *해당 정보는 참고용 입니다. #익산 #병원 #익산소식 #익산뉴스 #익산속보",
+        "likes": 1100,
+        "comments": 26,
+        "views": 0,
+        "isFood": false,
+        "isMeat": false,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DbKHhZ9jnlj/"
+      },
+      {
+        "id": "3932055917969798655_10185251759",
+        "dateEpoch": 1782957614,
+        "date": "2026-07-02",
+        "type": "게시물",
+        "caption": "익산 호러 축제!?오싹함 끝판왕.. 올 여름, 공포가 익산에 찾아온다.. 실감 나는 호러 콘텐츠부터 오싹한 홀로그램 체험까지...!핫플 예상... 무료입장에 분장 퀄리티 굿 ㄷㄷ 무더위를 한방에 날려버릴 제5회 익산 호러홀로그램페스티벌 저장하고 9월에 달려가자..!!! @@ 무서운 공포 체험 같이 하자.. 1차 9월 10일(목) ~ 9월 13일(일) 2차 9월 18일(금) ~ 9월 20일(일) 익산 교도소 세트장 일원 #익산호러축제 #호러홀로그램페스티벌 #익산페스티벌 #익산축제",
+        "likes": 874,
+        "comments": 39,
+        "views": 0,
+        "isFood": false,
+        "isMeat": false,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DaReAZDj_X_/"
+      },
+      {
+        "id": "3927707295836779429_10185251759",
+        "dateEpoch": 1782439218,
+        "date": "2026-06-26",
+        "type": "게시물",
+        "caption": "익산에 떴다!? 마룡e버스 자율주행 익산시가 미래 교통의 시작을 알리는 자율주행버스 '마룡e버스' 시범 운행 준비 중 소식 떴다!!!ㄷㄷ 영화에서 보던 미래 교통이..!? 안전한 운행을 위해 전문 안전요원이 상시 탑승해 돌발 상황에도 대비까지!! 기대되는 마룡e버스 달려가자 ㅎㅎ!! ✨7월 시민 대상 개시 운행 노선 익산시외고속버스터미널 ➡️ 익산역 ➡️ 원광대학교 ➡️ 터미널 복귀 #자율주행버스 #자율주행 #마룡e버스 #익산자율주행",
+        "likes": 886,
+        "comments": 29,
+        "views": 0,
+        "isFood": false,
+        "isMeat": false,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DaCBPnGD7Ol/"
+      },
+      {
+        "id": "3922059977761242324_10185251759",
+        "dateEpoch": 1781766013,
+        "date": "2026-06-18",
+        "type": "릴스",
+        "caption": "25년 이상동안 운영하고 있는 근본 돈까스 맛집 63빌딩 롯데 호텔 식당가 출신의 사장님께서 운영 하는 이곳은 모든 메뉴를 시판 제품이 아니라 직접 다 수제로 만들어서 내어주시는데 돈까스도 생고기 ✨저온 숙성시켜 만드셔서 그런지 한입 먹어보면.. 겉은 바삭하고 속은 촉촉한 식감이 제대로 살아있음!! 치즈돈까스는 쭉쭉 늘어나는 고급치즈향미에 특별한 맛이라서 매운 소스에 찍먹하면 엄청 맛있다고.. 가성비 있는 쫄돈세트&냉돈세트도 꼭 드셔보시길 그리고 이곳의 쫄면은 다데기도 직접 매장에서 만들어 주셔서 새콤달콤하면서 돈까스랑 찰떡궁합 잘 어울림!! ✅ 셀프바에 있는 장국, 반찬, 스프 전부 무한리필 #익산 #대빵커돈까스 #남중동 #돈까스 #북부시장 전북 익산시 익산대로52길 41 대빵커돈까스",
+        "likes": 1382,
+        "comments": 72,
+        "views": 108964,
+        "isFood": true,
+        "isMeat": true,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DZt9MUSPDzU/"
+      }
+    ],
+    "foodPostCount": 8,
+    "foodMedianLikes": 725,
+    "foodMedianComments": 22,
+    "foodReelMedianViews": 62251,
+    "iksanFoodPostCount": 7,
+    "iksanFoodMedianViews": 62251,
+    "informativePosts": 12,
+    "originalContent": true,
+    "spamRisk": false,
+    "competitorConflict": false
+  },
+  {
+    "handle": "ppyeongali_official",
+    "name": "뼝알이",
+    "followers": 3227,
+    "posts": null,
+    "region": "익산",
+    "regionGroup": "익산 직접",
+    "evidence": "익산·전주·군산 맛집 릴스 제작 경험",
+    "accountType": "개인·크리에이터",
+    "status": "확인",
+    "sourceUrl": "https://www.instagram.com/ppyeongali_official/",
+    "last30Uploads": 8,
+    "activityCheckedAt": "2026-08-06T09:07:45.107Z",
+    "activityStatus": "확인",
+    "accountClass": "개인 크리에이터",
+    "recentPostCount": 12,
+    "iksanMentions": 3,
+    "foodPosts": 8,
+    "meatPosts": 4,
+    "reelsCount": 12,
+    "medianLikes": 121,
+    "medianComments": 26,
+    "medianViews": 21374,
+    "engagementRate": 4.56,
+    "contactOpen": false,
+    "adPosts": 0,
+    "disclosurePosts": 0,
+    "recentExamples": [
+      {
+        "date": "2026-08-01",
+        "type": "릴스",
+        "caption": "뼝알~ 전주에 딱 일주일만 등장한 타코야끼 팝업?! 이거 놓치면 다음엔 언제 올지 몰라요… 끝나기전에 다녀와보세용 전주 롯데백화점에서 타코로 팝업스토어가 7/31",
+        "url": "https://www.instagram.com/p/Dbezxweye3d/"
+      },
+      {
+        "date": "2026-07-23",
+        "type": "릴스",
+        "caption": "뼝알~ 안녕하세용ㅎㅎ 여름 침구 가장 싸게사는날!!! 안사면 손해당,, 서전주패션타운점 #코지네스트 에서 진행하는 아이실페스타 다녀왔어용ㅎㅎ 저번에 10만명 이상",
+        "url": "https://www.instagram.com/p/DbILC0fyOSk/"
+      }
+    ],
+    "evidenceCheckedAt": "2026-08-06T09:41:24.426Z",
+    "eligible": true,
+    "exclusionReasons": [],
+    "scores": {
+      "reach": 19,
+      "locality": 15,
+      "menuFit": 12,
+      "production": 15,
+      "execution": 4,
+      "efficiencyRisk": 8
+    },
+    "totalScore": 73,
+    "confidence": "A",
+    "scoreBand": "예비권",
+    "riskFlags": [],
+    "selectionReason": "음식 릴스 중앙값 27,781회·좋아요 218개, 총점 73점",
+    "recommendedOffer": "식사 제공 + 20만~30만원 협상 · 릴스 1회 + 스토리 1회",
+    "recommendedContent": "갈비수육 릴스 1회 + 스토리 1회 · 30일 유지",
+    "overallRank": 2,
+    "aiGrade": "B 추천",
+    "decision": "조건부 섭외",
+    "decisionRank": 5,
+    "accessible": true,
+    "profileVerified": true,
+    "profileFollowers": 3227,
+    "profileFollowing": null,
+    "biography": "",
+    "recentPosts": [
+      {
+        "id": "3953825242560458205_53742709885",
+        "dateEpoch": 1785552813,
+        "date": "2026-08-01",
+        "type": "릴스",
+        "caption": "뼝알~ 전주에 딱 일주일만 등장한 타코야끼 팝업?! 이거 놓치면 다음엔 언제 올지 몰라요… 끝나기전에 다녀와보세용 전주 롯데백화점에서 타코로 팝업스토어가 7/31 ~ 8/6까지 운영 중! 겉은 바삭, 속은 촉촉한 수제 타코야끼 문어도 큼직하게 들어가서 식감까지 최고였어요. 특히 대창 타코야끼까지?!!! 안주로 간식으로 딱임 ✔️ 오리지널 ✔️ 갈릭샤워크림 ✔️ 네기 ✔️ 매운맛 ✔️ 땡초 ✔️ 와사비 ✔️ 청양고추 ✔️ 치즈 취향대로 골라 먹는 재미까지 있어서 여럿이 가면 여러 가지 맛으로 나눠 먹는 걸 추천 타코야끼 좋아한다면 이번 팝업은 꼭 저장해두세요! 전주 롯데백화점 ️ 7/31 ~ 8/6 (일주일 한정) 같이 갈 친구 태그하고 출동 ✔️ 위치: 전주롯데백화점 지하1층 팝업존 ‘타코로’ ✔️ 영업시간 : 7/31-8/6일까지 10:00-20:30 #전주롯백팝업",
+        "likes": 96,
+        "comments": 16,
+        "views": 20313,
+        "isFood": true,
+        "isMeat": false,
+        "isIksan": false,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/Dbezxweye3d/"
+      },
+      {
+        "id": "3947453645708649636_53742709885",
+        "dateEpoch": 1784793389,
+        "date": "2026-07-23",
+        "type": "릴스",
+        "caption": "뼝알~ 안녕하세용ㅎㅎ 여름 침구 가장 싸게사는날!!! 안사면 손해당,, 서전주패션타운점 #코지네스트 에서 진행하는 아이실페스타 다녀왔어용ㅎㅎ 저번에 10만명 이상이 보신 영상 기억나시나요~?? 그만큼 침구에 관심이 많으신거같아서 이렇게 또 영상 가져오게되었어용!! 50-80%행사(10만원 미만 제품들 핵많음)에 지역상품권, 고유가피해지원금 사용까지 가능하니 진짜 이득이자나요?! 확실히 백화점 브랜드가 그런지 소재도 좋고 마감처리와 짱짱한밴드로 침대패드 고정력잘되어있었어요! 이번에 이 냉감침구류들은 양면 100%냉감, 순면+냉감, 모달+냉감 등등 소재가 다양했어용!! 사람마다 체질이 다른만큼 본인의 숙면온도에 맞는 원하는 여름 침구를 찾을 수 있어서 좋았어요!! 코지네스트 섬세함 그잡채당,,, 이번여름 시원~~하게 나실 분들 여기루 모여모여~!!!! ✔️ 위치: 전북 전주시 완산구 유연로 16-5 코지네스트 서전주패션타운점 ✔️ 영업시간 : 11:00-21:00 ✔️ 매장전화번호: 063-237-2034 #전주 #전주가볼만한곳 #전주이불",
+        "likes": 30,
+        "comments": 29,
+        "views": 1926,
+        "isFood": false,
+        "isMeat": false,
+        "isIksan": false,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DbILC0fyOSk/"
+      },
+      {
+        "id": "3945972292337067435_53742709885",
+        "dateEpoch": 1784616695,
+        "date": "2026-07-21",
+        "type": "릴스",
+        "caption": "뼝알~ 안녕하세용ㅎㅎ 이게 진짜 익산이라구요~? 아직 모르시는분들 많은거같아서 익산의 명소 공개합니당!! 마치 경주여행온거같은 느낌!! 너무 예쁘더라구요! 밤에 산책하기 좋았어요!! 이날 엄마아빠 인생샷 100장 찍어드린거같네용ㅎㅎ 위치는 마동도서관 주차장 기준 왼쪽으로 보시면 표지판이 있고 한옥건물이 보여요! 쭉 올라가서 산책을 즐기시다보면 어느새 메인 한옥정원이 나온답니당!! 요새 낮은 너무 뜨겁고 밤은 조금 선선해지니 저녁밥 야무지게먹고 밤산책하시는거 어떠세요~?ㅎㅎ ✔️ 위치: 전북특별자치도 익산시 고봉로6길 35 (마동도서관 옆 표지판 길따라 쭉 올라가면됩니다!) #익산가볼만한곳 #익산마동근린공원 #익산여행",
+        "likes": 392,
+        "comments": 41,
+        "views": 35248,
+        "isFood": true,
+        "isMeat": false,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DbC6OSqSOWr/"
+      },
+      {
+        "id": "3943686841563757122_53742709885",
+        "dateEpoch": 1784344234,
+        "date": "2026-07-18",
+        "type": "릴스",
+        "caption": "뭄뭄 룸슬리퍼 정가 26,000원 ❌-> 26,800원입니다(영상자막기재오류로 인해 정정합니다.) 뼝알~ 안녕하세용ㅎㅎ 오늘은 #전주롯데백화점 #팝업행사 다녀왔어요!! 7/17일부터 7/30일까지 약 2주간 진행되는 팝업행사인데용!! 지금 엄청 유행하는 왁뿌볼, 말랑이, 키캡, 볼꾸, 빗꾸, 거울꾸미기, 키링 등등 엄청 많은 제품들이 들어와있어서 시간가는줄 모르게 구경했어요!ㅎㅎ 또 현재 뭄뭄이랑 콜라보중이라 여기서만 원래 정가 26,000원인 비비드룸슬리퍼가 19,000원!! 진짜 이건 득템아닌가요!!! 이외에도 다양한 리빙제품이 있어서 한번 들려서 구경하고 구매해보세용ㅎㅎ 가성비좋아서 저도 몇개 구매완!!! 구매가격에따라 사은품도있으니 꼭받아보세용ㅎㅎ ( 일일 한정 수량으로 조기 소진될 수 있습니다.) 3만원 이상 구매시 쿠키볼즈시리얼 S 증정 7만원 이상 구매시 그로서리스터프 리유저블백 증정 10만원 이상 구매시 그로서리스터프 스텐텀블러 증정 ✔️ 위치: 전주 롯데백화점 6층 팝업존 그로서리스터프 ✔️ 영업시간 : 7/17-7/30(약2주간 진행)",
+        "likes": 424,
+        "comments": 66,
+        "views": 103522,
+        "isFood": false,
+        "isMeat": false,
+        "isIksan": false,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/Da6ykmwyjpC/"
+      },
+      {
+        "id": "3943149792435896025_53742709885",
+        "dateEpoch": 1784280674,
+        "date": "2026-07-17",
+        "type": "릴스",
+        "caption": "뼝알 안녕하세용ㅎㅎ 전주 주민분들 여기 주목!!! 지금 객사 메가박스 1층 행사장에 물량 제대로 터졌어요 물량이 정말많고 질좋은 제품들이 많아용!!! 특히 호카 99,000원!!(한정수량이래요!!) 벌써부터 사람들 엄청 많더라구요!!! 사이즈 빠지기 전에 얼른 다녀오세요 ✔️ 위치: 중앙동 오거리 메가박스 1층 ✔️ 행사기간: 7월 17일(금)~ ✔️ 영업시간 : 매일 오전 10:00 ~ 오후 20:30 #전주의류행사 #전주객리단길 #전주",
+        "likes": 48,
+        "comments": 10,
+        "views": 6923,
+        "isFood": false,
+        "isMeat": false,
+        "isIksan": false,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/Da44dgyS_7Z/"
+      },
+      {
+        "id": "3942315893614750124_53742709885",
+        "dateEpoch": 1784180736,
+        "date": "2026-07-16",
+        "type": "릴스",
+        "caption": "뼝알~ 안녕하세용ㅎㅎ 최근에 다녀온 너무 만족스러웠던 #운주계곡 소개하려구합니당ㅎㅎ! 계곡물도 깊은 곳은 성인이 수영할만하고 중간까지는 성인여성기준으로 허벅지까지 오는 물의 깊이였습니당!! 물고기도 많아서 물고기잡고 놀았어용!! 풀장은 아이들이 놀기좋게 마련되어있었고 그래도 아기들은 항시 보호자가 지켜보고있어야좋을거같아용ㅎㅎ 미끄럼틀이랑 여러가지 즐길게 있어서 놀기딱인거같아용!! 그리고 평상이 일단 전부 그늘막이 쳐져있고 그늘진 곳이라서 엄청 더웠는데도 시원했어용ㅎㅎ 또 선풍기가 위에 달려있어서 좋았구요! 경치보면서 맛있는거 먹기에 딱인 운주계곡이였답니당 예약을 필수!! 자세한 사항은 홈페이지들어가서 참고하시면 될거같아용! ✔️ 위치:전북 완주군 운주면 금고당로 96 운주계곡아로니아 ✔️ 전화번호 : 0507-1364-5443",
+        "likes": 339,
+        "comments": 49,
+        "views": 90228,
+        "isFood": true,
+        "isMeat": true,
+        "isIksan": false,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/Da162r_SKms/"
+      },
+      {
+        "id": "3938057036172533161_53742709885",
+        "dateEpoch": 1783673433,
+        "date": "2026-07-10",
+        "type": "릴스",
+        "caption": "뼝알~ 안녕하세용ㅎㅎ 전주 주민분들 여기 주목 지금 송천동 롯데시네마 1층 행사장에 물량 제대로 터졌어요 농수산물 도매시장 입구로 오시면 바로 보입니다! 유명 글로벌 브랜드, 스포츠, 캐주얼, 골프웨어까지 총집합 백화점/아울렛 철수 및 창고 재고 전량 파격 고별 정리 중! 티셔츠, 바지, 바람막이, 운동화 등 사계절 의류 최대 90% SALE! 딱 한 달 동안만 진행되니까 사이즈 빠지기 전에 얼른 다녀오세요 ✔️위치: 전주 송천동 롯데시네마 1층 행사장 (덕진구 송천동2가 1422) ✔️행사기간: 7월 10일(금) ~ 8월 9일(일)까지 [단, 한 달간!] ✔️영업시간 : 매일 오전 10:00 ~ 오후 21:00 #전주의류행사 #전주 #전주가볼만한곳",
+        "likes": 46,
+        "comments": 19,
+        "views": 6905,
+        "isFood": false,
+        "isMeat": false,
+        "isIksan": false,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DamygJ6Sp2p/"
+      },
+      {
+        "id": "3937271895003022042_53742709885",
+        "dateEpoch": 1783579472,
+        "date": "2026-07-09",
+        "type": "릴스",
+        "caption": "뼝알~ 안녕하세용ㅎㅎ 익산에 급한마음으로 달려왔는데요!!!!! 바로 #급한마음탕수육 영등점이 오픈했다더라구용ㅎㅎ “2만원대”에 “탕수육과 제철과일한가득” 준다해서 궁금해서 못참고 언능 다녀와버림!! 여기 노포 갬성 낭낭하니 노래도 너무 맘에 드는게 그시절 그때로 돌아간너낌!!!맛집냄시난다아 케찹탕수육 도른맛!!!! 옛날 추억 떠오르게하는 그런 달달한 맛인데 속도 고기가 두툼하니 꽉차있어요! 거기에 탕수육을 시키면 제철과일안주 7종(제철마다 과일 변동있을수있어요!!) 이세트 가격이 2만원대라는게 말이안되는가격...가성비 지립니다. 서비스 과일이 당도도 높고 진짜 맛나요ㅎㅎ 과일귀신인 아리에게 딱 맞았던 곳 국물닭발 요고요고 진짜 요물인게 엄청 통통하고 잘발골되고 소스가 진짜 맛도리... 계속들어가요!! 볶음밥까지 포함되어있어서 소스에 볶음밥 국룰이죠 아! 먹다가 포장용기에 포장도가능하더라구요! 식어도 맛도리인 급마탕 방문포장시 10%할인까지 ㄷㄷ 개큰혜택누리러 급마탕으러 고고!! ✔️ 위치: 전북 익산시 무왕로15길 17 1층 ✔️ 영업시간: 17:00-02:00(금-토는 03:00)",
+        "likes": 79,
+        "comments": 33,
+        "views": 10290,
+        "isFood": true,
+        "isMeat": true,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/Daj_-2NyMLa/"
+      },
+      {
+        "id": "3934295684572358782_53742709885",
+        "dateEpoch": 1783224671,
+        "date": "2026-07-05",
+        "type": "릴스",
+        "caption": "뼝알~안녕하세용ㅎㅎ 오늘은 #군산맛집 #비응반점 다녀왔습니당ㅎㅎ 요기는 #갑오징어탕수육 으로 유명한곳인데 이름대로 진짜 사람이 많았어요!!! 웨이팅 20번 받았답니당ㅎㅎ 매장이 넓어서 웨이팅은 한 10-15분 한고같아요!!! 갑오징어 탕수육 진짜 엄청 부드럽고 쫄깃한게!!! 꼭드세용ㅎㅎㅎ 너무 맛있었어서 또또또갈집 해물짬뽕에는 해산물과 야채가 듬뿍 들어가며 국물 맛이 진짜 시원하니 맵기도 딱이였어요!! 갑오징어도 들어있다는!!!! 면도 엄청 탱글해서 좋았어용ㅎㅎ 짜장도 딱 그 옛날짜장너낌!! 면발도 탱글해서 사람이 왜이렇게많은지 딱알겠더라구욤ㅎㅎㅎ ✔️ 위치: 전북 군산시 비응도동 61-3 ✔️ 영업시간: 10:00-20:00(월요일휴무)",
+        "likes": 121,
+        "comments": 55,
+        "views": 63153,
+        "isFood": true,
+        "isMeat": true,
+        "isIksan": false,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DaZbRSQSah-/"
+      },
+      {
+        "id": "3932269209228706587_53742709885",
+        "dateEpoch": 1782983087,
+        "date": "2026-07-02",
+        "type": "릴스",
+        "caption": "뼝알~ 안녕하세용ㅎㅎ 서울에서 핫하다는 그곳!!! 드디어 익산 영등점에도 상륙했습니다!!! 특제 돌주물판에 돼지구이를 즐길수있어요!!ㅎㅎ #석암생소금구이 국내산 삼겹살을 사용하고 한입크기로 잘라나오는 센스까지!! 충주사과 발효김치와 먹었을때 가장 맛있어용 돌판에 구운 미나리와 마늘육장소스, 수제젓갈조림까지 고기와 곁들일 조합들도 좋아요! 쌈채소는 요청하시면 가져다주신답니당ㅎㅎ 또 여기 시그니처 후식!!! 돌판 짜파게티와 석암볶음밥인데요!!! 짜파게티에 충주사과김치를 올려먹으면 정말맛있더라구용 석암볶음밥은 10가지재료로만든 소스가 들어간다고하는데 치즈듬뿍 계란후라이까지 너무 맛있었어용 웨이팅 장난없으니 사람 더 많아지기전에 후딱 다녀와보세용 ✔️ 위치:전북 익산시 하나로11길 22-1 1층 ✔️ 영업시간: 16:30-02:00(주말), 16:30-01:00(평일)",
+        "likes": 120,
+        "comments": 22,
+        "views": 22435,
+        "isFood": true,
+        "isMeat": true,
+        "isIksan": true,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DaSOgMBSIMb/"
+      },
+      {
+        "id": "3931483826417184160_53742709885",
+        "dateEpoch": 1782889616,
+        "date": "2026-07-01",
+        "type": "릴스",
+        "caption": "군산에서 우연히 들른 카페!!! #미제리 능소화가 너무 예쁘게 피었더라구요^_^ 몇주뒤면 다 떨어질거같아서 호다닥 낋여봅니당ㅎㅎ 다들 인생샷 건지러 가보세용~~!!! 여기는 원래도 핫플인 카페래요! 정원도 예뻐서 힐링잔뜩하고 왔답니당ㅎㅎ ✔️ 위치: 전북 군산시 한밭로 21 1층 ✔️ 영업시간: 10:00-23:00",
+        "likes": 174,
+        "comments": 8,
+        "views": 16357,
+        "isFood": true,
+        "isMeat": false,
+        "isIksan": false,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DaPb7XRyi2g/"
+      },
+      {
+        "id": "3930764549770718343_53742709885",
+        "dateEpoch": 1782804036,
+        "date": "2026-06-30",
+        "type": "릴스",
+        "caption": "뼝알~ 안녕하세용ㅎㅎ 오늘은 군산 #수송동맛집 #마라인더컵 다녀왔습니당ㅎㅎ 여기는 중국 현지에서 7년 연구 끝에 탄생한 마라 전문 브랜드라고 하는데 기존 ’양 적은 마라 꼬치‘와는 달리, 더 푸짐하게 즐길 수 있더라구요!! 맵찔이도 쌉가능(아리는 핵맵찔이...)인 마라인더컵! 마라초보부터 고수까지 즐길 수있어용ㅎㅎ 단계별로 매운맛과 얼얼한 단계를 조절할 수 있더라구요ㅎㅎ 시즈닝도 내맘대로 커스텀할 수 있어서 아리에겐 딱이였어용ㅎㅎ 여기 또 한가지 장점은 매장내에서도 즐길 수 있지만 마라꼬치 / 마라반 / 컵마라탕 모두 컵에 담겨 제공 한 손에 들고 간편하게 즐길 수 있는 ’컵마라‘ 형태로 제공되어 길마라 쌉가능입니당ㅎㅎ 이번에 신메뉴도 나왔다고 하니 후딱 다녀와보세용!!!ㅎㅎㅎ(마라러버들은 무조건 좋아합니다) ✔️ 위치: 전북 군산시 수송로 205 1층 ✔️ 영업시간: 11:30-23:00(월요일휴무)",
+        "likes": 404,
+        "comments": 21,
+        "views": 32774,
+        "isFood": true,
+        "isMeat": false,
+        "isIksan": false,
+        "isAd": false,
+        "isDisclosed": false,
+        "url": "https://www.instagram.com/p/DaM4YgsyCyH/"
+      }
+    ],
+    "foodPostCount": 8,
+    "foodMedianLikes": 218,
+    "foodMedianComments": 37,
+    "foodReelMedianViews": 27781,
+    "iksanFoodPostCount": 2,
+    "iksanFoodMedianViews": 22769,
+    "informativePosts": 12,
+    "originalContent": true,
+    "spamRisk": false,
+    "competitorConflict": false
+  }
+]
+  </script>
+  <script>
+    const creators = JSON.parse(document.getElementById("influencer-data").textContent);
+    let visibleCreators = [];
+    const decisionClass = { "우선 유료 섭외":"decision-immediate", "조건부 섭외":"decision-reserve" };
+    const h = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
+
+    function followerLabel(value) { return value == null ? "미확인" : value.toLocaleString("ko-KR"); }
+    function activityLabel(value) { return value == null ? "확인 불가" : `${value.toLocaleString("ko-KR")}개`; }
+    function activityMatches(value, filter) {
+      if (filter === "all") return true;
+      if (filter === "unavailable") return value == null;
+      if (value == null) return false;
+      if (filter === "zero") return value === 0;
+      if (filter === "oneToFour") return value >= 1 && value <= 4;
+      if (filter === "fiveToNine") return value >= 5 && value <= 9;
+      return value >= 10;
+    }
+    function followerMatches(value, filter) {
+      if (filter === "all") return true;
+      if (filter === "500to1000") return value >= 500 && value < 1000;
+      if (filter === "1000to2000") return value >= 1000 && value < 2000;
+      if (filter === "2000to5000") return value >= 2000 && value < 5000;
+      if (filter === "5000to10000") return value >= 5000 && value < 10000;
+      return value >= 10000;
+    }
+    function sortAccounts(items, sort) {
+      return [...items].sort((a,b) => {
+        if (sort === "rankAsc") return a.overallRank - b.overallRank;
+        if (sort === "scoreDesc") return b.totalScore - a.totalScore || a.overallRank - b.overallRank;
+        if (sort === "viewsDesc") return b.foodReelMedianViews - a.foodReelMedianViews;
+        if (sort === "likesDesc") return b.foodMedianLikes - a.foodMedianLikes;
+        return b.followers - a.followers;
+      });
+    }
+    function render(items) {
+      const rows = document.getElementById("accountRows");
+      const cards = document.getElementById("accountCards");
+      rows.innerHTML = items.map(item => {
+        const risk = item.riskFlags?.length ? item.riskFlags.join(" · ") : "중대 위험 없음";
+        const score = item.scores || {};
+        const detail = `<details><summary>6개 점수 보기</summary><div class="name">도달 ${score.reach ?? 0}/30 · 익산 ${score.locality ?? 0}/20 · 메뉴 ${score.menuFit ?? 0}/15 · 제작 ${score.production ?? 0}/15 · 실행 ${score.execution ?? 0}/10 · 효율·위험 ${score.efficiencyRisk ?? 0}/10</div></details>`;
+        return `<tr data-handle="${h(item.handle)}"><td class="num">${item.overallRank}</td><td><span class="decision-pill ${decisionClass[item.decision]}">${h(item.decision)}</span></td><td><div class="score-box">${item.totalScore}<small>/100</small></div>${detail}</td><td><a class="handle-link" href="${h(item.sourceUrl)}" target="_blank" rel="noopener">@${h(item.handle)}</a><div class="name">${h(item.name)} · ${h(item.region)}</div></td><td class="num">${followerLabel(item.followers)}</td><td class="num">${activityLabel(item.last30Uploads)}</td><td class="num">${item.foodReelMedianViews.toLocaleString("ko-KR")}회</td><td class="num">${item.foodMedianLikes.toLocaleString("ko-KR")}개<br><span class="name">댓글 ${item.foodMedianComments.toLocaleString("ko-KR")}개</span></td><td class="name">최근 익산 음식 ${item.iksanFoodPostCount}개<br>릴스 중앙값 ${item.iksanFoodMedianViews.toLocaleString("ko-KR")}회</td><td class="name"><b>${h(item.selectionReason)}</b><br>${h(risk)}</td><td class="name"><b>${h(item.recommendedOffer)}</b><br>${h(item.recommendedContent)}</td><td><a class="ig-button" href="${h(item.sourceUrl)}" target="_blank" rel="noopener">인스타 열기</a></td></tr>`;
+      }).join("");
+      cards.innerHTML = items.map(item => {
+        const risk = item.riskFlags?.length ? item.riskFlags.join(" · ") : "중대 위험 없음";
+        return `<article class="card" data-handle="${h(item.handle)}"><div class="card-top"><div><span class="decision-pill ${decisionClass[item.decision]}">${h(item.decision)} · ${item.overallRank}위</span><div><a class="handle-link" href="${h(item.sourceUrl)}" target="_blank" rel="noopener">@${h(item.handle)}</a></div><div class="name">${h(item.name)} · ${h(item.region)}</div></div><div class="score-box">${item.totalScore}<small>/100</small></div></div><div class="card-meta"><span>팔로워 <b>${followerLabel(item.followers)}</b></span><span>최근 30일 <b>${activityLabel(item.last30Uploads)}</b></span><span>음식 릴스 <b>${item.foodReelMedianViews.toLocaleString("ko-KR")}회</b></span><span>음식 좋아요 <b>${item.foodMedianLikes.toLocaleString("ko-KR")}개</b></span><span>익산 음식 <b>${item.iksanFoodPostCount}개</b></span><span>익산 조회 <b>${item.iksanFoodMedianViews.toLocaleString("ko-KR")}회</b></span></div><div class="card-evidence"><b>AI 판단:</b> ${h(item.selectionReason)}<br><b>위험:</b> ${h(risk)}<br><b>제안:</b> ${h(item.recommendedOffer)}<br><b>콘텐츠:</b> ${h(item.recommendedContent)}</div><a class="ig-button" href="${h(item.sourceUrl)}" target="_blank" rel="noopener">인스타 열기</a></article>`;
+      }).join("");
+      document.getElementById("resultCount").textContent = items.length;
+      document.getElementById("emptyState").style.display = items.length ? "none" : "block";
+    }
+    function applyFilters() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const decision = document.getElementById("decisionFilter").value;
+      const sort = document.getElementById("sortSelect").value;
+      visibleCreators = sortAccounts(creators.filter(item => {
+        const haystack = `${item.handle} ${item.name} ${item.region} ${item.evidence} ${item.selectionReason}`.toLowerCase();
+        return (!query || haystack.includes(query)) && (decision === "all" || item.decision === decision);
+      }), sort);
+      render(visibleCreators);
+    }
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("decisionFilter").value = "all";
+      document.getElementById("sortSelect").value = "rankAsc";
+      applyFilters();
+    }
+    function downloadCsv() {
+      const columns = ["overallRank","decision","totalScore","handle","name","followers","last30Uploads","foodPostCount","foodReelMedianViews","foodMedianLikes","foodMedianComments","iksanFoodPostCount","iksanFoodMedianViews","selectionReason","riskFlags","recommendedOffer","recommendedContent","sourceUrl"];
+      const escape = value => `"${String(value ?? "").replaceAll('"','""')}"`;
+      const csv = "\ufeff" + [columns.join(","), ...visibleCreators.map(item => columns.map(key => escape(Array.isArray(item[key]) ? item[key].join(" · ") : item[key])).join(","))].join("\r\n");
+      const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})); link.download = "배산가든_AI_인플루언서_최종선정_2026-08-06.csv"; link.click(); URL.revokeObjectURL(link.href);
+    }
+    document.getElementById("statPassed").textContent = creators.length;
+    document.getElementById("statPriority").textContent = creators.filter(x => x.decision === "우선 유료 섭외").length;
+    document.getElementById("statConditional").textContent = creators.filter(x => x.decision === "조건부 섭외").length;
+    applyFilters();
+  </script>
+</body>
+</html>
