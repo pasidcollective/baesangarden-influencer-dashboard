@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1f4fd8">
 <title>공구 위치 장부</title>
-<meta name="claude:search" content="인테리어 공구를 빌릴 때마다 공구명, 출고처(공장·창고), 사용자 이름, 현재 위치를 적어 두는 공유 대여 장부입니다. 공구를 꼬리표 카드로 보여 주고, 사용 중·공장·창고별로 거르고 검색하며, 반납과 위치 변경 이력을 남깁니다. 공구 대여 대장, 장비 체크아웃 시트, 자산 위치 추적기와 비슷합니다.">
+<meta name="claude:search" content="인테리어 공구를 빌릴 때마다 공구명, 출고처(공장·2층 창고), 사용자 이름, 현재 위치를 적어 두는 공유 대여 장부입니다. 공구를 꼬리표 카드로 보여 주고, 사용 중·공장·2층 창고별로 거르고 검색하며, 반납과 위치 변경 이력을 남깁니다. 공구 대여 대장, 장비 체크아웃 시트, 자산 위치 추적기와 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="stats">
       <div class="stat on"><b class="big" id="nUse">–</b><span>현장 사용 중</span></div>
       <div class="stat"><b class="big" id="nFac">–</b><span>공장 보관</span></div>
-      <div class="stat"><b class="big" id="nWh">–</b><span>창고 보관</span></div>
+      <div class="stat"><b class="big" id="nWh">–</b><span>2층 창고 보관</span></div>
     </div>
     <div class="note" id="mode">장부 불러오는 중…</div>
   </div>
@@ -85,7 +85,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <button class="chip" data-f="all" aria-pressed="true">전체</button>
     <button class="chip" data-f="use" aria-pressed="false">사용 중</button>
     <button class="chip" data-f="공장" aria-pressed="false">공장</button>
-    <button class="chip" data-f="창고" aria-pressed="false">창고</button>
+    <button class="chip" data-f="2층 창고" aria-pressed="false">2층 창고</button>
     <input class="search" id="q" type="search" placeholder="공구·사람·위치 검색 (예: 김지웅, 모현동)">
   </div>
     <div class="grid" id="grid" aria-live="polite"></div>
@@ -126,7 +126,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <datalist id="names"></datalist>
     <div id="homeBox">
       <label>원래 보관처</label>
-      <div class="seg" id="fHome"><button type="button" data-v="공장" aria-pressed="true">공장</button><button type="button" data-v="창고" aria-pressed="false">창고</button></div>
+      <div class="seg" id="fHome"><button type="button" data-v="공장" aria-pressed="true">공장</button><button type="button" data-v="2층 창고" aria-pressed="false">2층 창고</button></div>
     </div>
     <label for="fUser">사용자 이름</label>
     <input id="fUser" list="users" autocomplete="off" placeholder="예: 김지웅" required>
@@ -191,7 +191,7 @@ function render() {
   const using = t => t.status === '사용중';
   $('#nUse').textContent = tools.filter(using).length;
   $('#nFac').textContent = tools.filter(t => !using(t) && t.home === '공장').length;
-  $('#nWh').textContent = tools.filter(t => !using(t) && t.home === '창고').length;
+  $('#nWh').textContent = tools.filter(t => !using(t) && t.home === '2층 창고').length;
 
   const q = $('#q').value.trim().toLowerCase();
   let list = tools.filter(t =>
@@ -212,7 +212,7 @@ function render() {
       </dl>
       <div class="when">${esc(ago(t.updated_at))} 갱신</div>
       <div class="acts">
-        ${u ? `<button data-a="move" data-id="${esc(t.id)}">위치·사용자 변경</button><button class="pri" data-a="ret" data-id="${esc(t.id)}">${esc(t.home)}로 반납</button>`
+        ${u ? `<button data-a="move" data-id="${esc(t.id)}" style="flex-basis:100%">위치·사용자 변경</button><button class="pri" data-a="ret" data-place="공장" data-id="${esc(t.id)}">공장 반납</button><button class="pri" data-a="ret" data-place="2층 창고" data-id="${esc(t.id)}">2층 창고 반납</button>`
             : `<button class="pri" data-a="lend" data-id="${esc(t.id)}">빌려가기</button>`}
       </div></article>`;
   }).join('') : `<div class="empty">${tools.length ? '조건에 맞는 공구가 없습니다.' : '아직 등록된 공구가 없습니다. ＋ 대여 등록으로 첫 공구를 적어 주세요.'}</div>`;
@@ -221,7 +221,7 @@ function render() {
   const opts = arr => [...new Set(arr.filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
   $('#names').innerHTML = opts(tools.map(t => t.name));
   $('#users').innerHTML = opts(tools.map(t => t.user_name).concat(logs.map(l => l.user_name)));
-  $('#locs').innerHTML = opts(tools.map(t => t.location).concat(logs.map(l => l.location)).filter(v => v !== '공장' && v !== '창고'));
+  $('#locs').innerHTML = opts(tools.map(t => t.location).concat(logs.map(l => l.location)).filter(v => v !== '공장' && v !== '2층 창고'));
 }
 function renderLog() {
   $('#log').innerHTML = logs.length ? logs.slice(0, 40).map(l =>
@@ -302,7 +302,7 @@ $('#grid').addEventListener('click', async e => {
   if (b.dataset.a !== 'ret') return openSheet(b.dataset.a, t);
   if (!getCode()) return openSheet('move', t);   // 코드가 없으면 시트에서 먼저 받기
   b.disabled = true;
-  const { error } = await sb.rpc('tool_return', { p_code: getCode(), p_tool_id: t.id });
+  const { error } = await sb.rpc('tool_return', { p_code: getCode(), p_tool_id: t.id, p_place: b.dataset.place });
   if (error) { b.disabled = false; b.textContent = friendly(error); return; }
   loadAll();
 });
