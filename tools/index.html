@@ -42,9 +42,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .stat.on{background:var(--tag);color:var(--tagink)}.stat.on span{color:var(--tagink)}
 .add{background:var(--tag);color:var(--tagink);font-size:17px;padding:0 22px;min-height:52px}
 .note{font-size:13px;color:#c6d3ff;margin-top:10px}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:6px;margin:-8px 0 18px;flex-wrap:wrap}
+.tabs a{color:#dbe4ff;text-decoration:none;font-weight:700;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;border-radius:99px;border:1px solid rgba(255,255,255,.25)}
+.tabs a[aria-current=page]{background:#fff;color:var(--blue);border-color:#fff}
 </style>
 <header class="top">
   <div class="wrap">
+    <nav class="tabs" aria-label="화면 전환"><a href="#tools" id="tabTools">공구 위치</a><a href="#buy" id="tabBuy">구매 요청</a></nav>
+    <div id="toolHead">
     <div class="row">
       <div><h1>공구 위치 장부</h1><p>빌릴 때 한 줄만 적으면, 지금 어디 있는지 모두가 압니다.</p></div>
       <button class="add" id="openAdd">＋ 대여 등록</button>
@@ -53,6 +59,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <div class="stat on"><b class="big" id="nUse">–</b><span>현장 사용 중</span></div>
       <div class="stat"><b class="big" id="nFac">–</b><span>공장 보관</span></div>
       <div class="stat"><b class="big" id="nWh">–</b><span>2층 창고 보관</span></div>
+    </div>
+    </div>
+    <div id="buyHead" hidden>
+      <div class="row">
+        <div><h1>구매 요청</h1><p>필요한 자재·공구를 적으면, 관리자가 승인하고 구매까지 기록합니다.</p></div>
+        <button class="add" id="openBuy">＋ 구매 요청</button>
+      </div>
+      <div class="stats">
+        <div class="stat on"><b class="big" id="bReq">–</b><span>승인 대기</span></div>
+        <div class="stat"><b class="big" id="bOk">–</b><span>승인 · 구매 예정</span></div>
+        <div class="stat"><b class="big" id="bDone">–</b><span>이번 달 구매완료</span></div>
+      </div>
     </div>
     <div class="note" id="mode">장부 불러오는 중…</div>
   </div>
@@ -80,6 +98,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .empty{padding:40px 16px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
 .sample{font-size:13px;color:var(--mute);margin:0}
 </style>
+<div id="toolView">
 <main class="wrap">
   <div class="bar" role="toolbar" aria-label="보기 필터">
     <button class="chip" data-f="all" aria-pressed="true">전체</button>
@@ -102,6 +121,31 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <h2>최근 이동 기록</h2>
   <ol id="log"><li><time>–</time><span>기록이 아직 없습니다.</span></li></ol>
 </section>
+</div>
+
+<style>
+.p.st-요청::before{background:var(--tag)}
+.p.st-승인::before{background:var(--blue)}
+.p.st-반려::before{background:var(--warn)}
+.p.st-요청 .badge{background:var(--tag);color:var(--tagink)}
+.p.st-승인 .badge{background:var(--blue);color:#fff}
+.p.st-반려 .badge{background:var(--warn);color:#fff}
+.p .qty{font-family:"Black Han Sans",sans-serif;font-size:24px;line-height:1;white-space:nowrap}
+.p .head{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.p .late{color:var(--warn);font-weight:700}
+.p .memo{margin:8px 0 0;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+</style>
+<main class="wrap" id="buyView" hidden>
+  <div class="bar" role="toolbar" aria-label="구매 요청 필터">
+    <button class="chip bchip" data-f="open" aria-pressed="true">진행 중</button>
+    <button class="chip bchip" data-f="구매완료" aria-pressed="false">구매완료</button>
+    <button class="chip bchip" data-f="반려" aria-pressed="false">반려</button>
+    <button class="chip bchip" data-f="all" aria-pressed="false">전체</button>
+    <input class="search" id="bq" type="search" placeholder="품목·요청자·현장 검색">
+  </div>
+  <div class="grid" id="bgrid" aria-live="polite"></div>
+  <div style="height:48px"></div>
+</main>
 
 <style>
 .dlg{position:fixed;inset:0;background:rgba(10,14,30,.55);display:none;align-items:end;justify-content:center;z-index:9;padding:12px}
@@ -139,6 +183,54 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <p class="err" id="fErr"></p>
     <button class="go" type="submit" id="fGo">저장</button>
     <button class="x" type="button" id="fCancel">닫기</button>
+  </form>
+</div>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px}
+.sheet textarea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+.sheet .sum{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px;margin-bottom:4px}
+.opt{font-weight:400;color:var(--mute);font-size:13px}
+</style>
+<div class="dlg" id="bdlg" role="dialog" aria-modal="true" aria-labelledby="bdlgT">
+  <form class="sheet" id="bform">
+    <h2 id="bdlgT">구매 요청</h2>
+    <label for="bItem">품목 (규격까지)</label>
+    <input id="bItem" list="bItems" autocomplete="off" placeholder="예: 실리콘 투명 270ml" required>
+    <datalist id="bItems"></datalist>
+    <label for="bQty">수량</label>
+    <div class="two"><input id="bQty" type="number" inputmode="decimal" min="0.1" step="any" value="1" required>
+      <input id="bUnit" list="bUnits" value="개" aria-label="단위"></div>
+    <datalist id="bUnits"><option value="개"><option value="박스"><option value="롤"><option value="장"><option value="m"><option value="kg"><option value="세트"><option value="통"></datalist>
+    <label for="bSite">사용 현장</label>
+    <input id="bSite" list="bSites" autocomplete="off" placeholder="예: 모현동 현장" required>
+    <datalist id="bSites"></datalist>
+    <label for="bWho">요청자</label>
+    <input id="bWho" list="users" autocomplete="off" placeholder="예: 김지웅" required>
+    <label for="bNeed">언제까지 필요 <span class="opt">(선택)</span></label>
+    <input id="bNeed" type="date">
+    <label for="bNote">메모 <span class="opt">(선택 · 색상, 브랜드, 구매처 링크 등)</span></label>
+    <textarea id="bNote" maxlength="300"></textarea>
+    <div id="bCodeBox"><label for="bCode">팀 코드 (처음 한 번만)</label>
+    <input id="bCode" inputmode="numeric" autocomplete="off" placeholder="숫자 6자리"></div>
+    <p class="err" id="bErr"></p>
+    <button class="go" type="submit" id="bGo">요청 보내기</button>
+    <button class="x" type="button" id="bCancel">닫기</button>
+  </form>
+</div>
+<div class="dlg" id="adlg" role="dialog" aria-modal="true" aria-labelledby="adlgT">
+  <form class="sheet" id="aform">
+    <h2 id="adlgT">승인</h2>
+    <div class="sum" id="aSum"></div>
+    <label for="aWho">처리자 이름</label>
+    <input id="aWho" list="users" autocomplete="off" required>
+    <label for="aNote">메모 <span class="opt">(선택 · 구매처, 금액, 반려 사유 등)</span></label>
+    <textarea id="aNote" maxlength="300"></textarea>
+    <div id="aCodeBox"><label for="aCode">관리자 코드</label>
+    <input id="aCode" inputmode="numeric" autocomplete="off" placeholder="숫자 6자리"></div>
+    <p class="err" id="aErr"></p>
+    <button class="go" type="submit" id="aGo">확인</button>
+    <button class="x" type="button" id="aCancel">닫기</button>
   </form>
 </div>
 
@@ -307,9 +399,9 @@ $('#grid').addEventListener('click', async e => {
   loadAll();
 });
 
-document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+document.querySelectorAll('.chip:not(.bchip)').forEach(c => c.addEventListener('click', () => {
   filter = c.dataset.f;
-  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c));
+  document.querySelectorAll('.chip:not(.bchip)').forEach(x => x.setAttribute('aria-pressed', x === c));
   render();
 }));
 $('#q').addEventListener('input', render);
@@ -320,7 +412,176 @@ $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeSheet
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 setInterval(() => { render(); renderLog(); }, 60000);   // '몇 분 전' 갱신
 
-render(); loadAll();
+
+/* ───────────────────────────────────────────────────────────────
+   구매 요청 (공구 장부와 같은 구조)
+   - 읽기: tool_purchase 표를 누구나 조회
+   - 요청 등록: purchase_create  → '팀 코드' 필요 (공구 대여와 같은 코드)
+   - 승인/반려/구매완료: purchase_set_status → '관리자 코드' 필요
+     · 허용 흐름(요청→승인→구매완료, 요청/승인→반려)은 서버가 검사하므로
+       화면을 조작해도 이미 구매완료된 건을 되돌릴 수 없다.
+   ─────────────────────────────────────────────────────────────── */
+let buys = [], bfilter = 'open', acting = null;
+const ADMIN_KEY = 'toolAdminCode';
+const getAdmin = () => { try { return localStorage.getItem(ADMIN_KEY) || ''; } catch (e) { return ''; } };
+const setAdmin = v => { try { v ? localStorage.setItem(ADMIN_KEY, v) : localStorage.removeItem(ADMIN_KEY); } catch (e) {} };
+
+/* 날짜 도우미: 'YYYY-MM-DD'를 UTC가 아닌 '현지 날짜'로 다룬다 (toISOString 쓰면 한국 오전에 하루 밀림) */
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function dayLabel(ymd) {
+  if (!ymd) return '';
+  const [y, m, d] = ymd.split('-').map(Number), w = '일월화수목금토'[new Date(y, m - 1, d).getDay()];
+  return m + '.' + d + '(' + w + ')';
+}
+const fmtQty = q => (Number(q) % 1 === 0 ? String(Number(q)) : String(Number(q)));
+
+async function loadBuy() {
+  const { data, error } = await sb.from('tool_purchase').select('*').order('created_at', { ascending: false }).limit(300);
+  if (error) return;
+  buys = data; renderBuy();
+}
+
+function renderBuy() {
+  const ym = todayStr().slice(0, 7), today = todayStr();
+  $('#bReq').textContent = buys.filter(b => b.status === '요청').length;
+  $('#bOk').textContent = buys.filter(b => b.status === '승인').length;
+  $('#bDone').textContent = buys.filter(b => b.status === '구매완료' && (b.handled_at || '').slice(0, 7) === ym).length;
+
+  const q = $('#bq').value.trim().toLowerCase();
+  let list = buys.filter(b =>
+    bfilter === 'all' ? true : bfilter === 'open' ? (b.status === '요청' || b.status === '승인') : b.status === bfilter);
+  if (q) list = list.filter(b => [b.item, b.requester, b.site, b.note, b.handled_by].join(' ').toLowerCase().includes(q));
+  // 진행 중 목록은 '급한 순'(필요일 빠른 순, 날짜 없는 건 뒤로), 나머지는 최신 순
+  if (bfilter === 'open') list.sort((a, b) => (a.need_by || '9999') < (b.need_by || '9999') ? -1 : (a.need_by || '9999') > (b.need_by || '9999') ? 1 : new Date(a.created_at) - new Date(b.created_at));
+
+  $('#bgrid').innerHTML = list.length ? list.map(b => {
+    const open = b.status === '요청' || b.status === '승인';
+    const late = open && b.need_by && b.need_by < today;
+    const acts = b.status === '요청'
+      ? `<button class="pri" data-b="승인" data-id="${esc(b.id)}">승인</button><button data-b="반려" data-id="${esc(b.id)}">반려</button>`
+      : b.status === '승인'
+      ? `<button class="pri" data-b="구매완료" data-id="${esc(b.id)}">구매완료</button><button data-b="반려" data-id="${esc(b.id)}">반려</button>` : '';
+    return `<article class="t p st-${esc(b.status)}">
+      <div class="head"><h3>${esc(b.item)}</h3><span class="qty">${esc(fmtQty(b.qty))}${esc(b.unit)}</span></div>
+      <span class="badge">${esc(b.status === '요청' ? '승인 대기' : b.status)}</span>
+      <dl>
+        <dt>사용 현장</dt><dd>${esc(b.site)}</dd>
+        <dt>요청자</dt><dd>${esc(b.requester)} · ${esc(ago(b.created_at))}</dd>
+        ${b.need_by ? `<dt>필요일</dt><dd class="${late ? 'late' : ''}">${esc(dayLabel(b.need_by))}${late ? ' · 지남' : ''}</dd>` : ''}
+        ${b.handled_by ? `<dt>처리</dt><dd>${esc(b.handled_by)} · ${esc(ago(b.handled_at))}</dd>` : ''}
+      </dl>
+      ${b.note ? `<p class="memo">요청 메모: ${esc(b.note)}</p>` : ''}
+      ${b.handled_note ? `<p class="memo">처리 메모: ${esc(b.handled_note)}</p>` : ''}
+      ${acts ? `<div class="acts">${acts}</div>` : ''}
+    </article>`;
+  }).join('') : `<div class="empty">${buys.length ? '조건에 맞는 요청이 없습니다.' : '아직 구매 요청이 없습니다. ＋ 구매 요청으로 첫 요청을 적어 주세요.'}</div>`;
+
+  // 자동완성: 예전에 요청한 품목·현장 재사용 (같은 자재를 같은 이름으로 쌓아야 나중에 집계가 쉬움)
+  const opts = arr => [...new Set(arr.filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
+  $('#bItems').innerHTML = opts(buys.map(b => b.item));
+  $('#bSites').innerHTML = opts(buys.map(b => b.site).concat(tools.map(t => t.location)).filter(v => v !== '공장' && v !== '2층 창고'));
+  $('#users').innerHTML = opts(tools.map(t => t.user_name).concat(logs.map(l => l.user_name), buys.map(b => b.requester), buys.map(b => b.handled_by)));
+}
+
+/* ── 요청 등록 시트 ── */
+function openBuy() {
+  ['#bItem', '#bSite', '#bNote', '#bNeed', '#bCode'].forEach(id => { $(id).value = ''; });
+  $('#bQty').value = 1; $('#bUnit').value = '개'; $('#bErr').textContent = '';
+  $('#bNeed').min = todayStr();
+  $('#bCodeBox').hidden = !!getCode();
+  $('#bdlg').classList.add('open');
+  setTimeout(() => $('#bItem').focus(), 30);
+}
+$('#openBuy').addEventListener('click', openBuy);
+$('#bCancel').addEventListener('click', () => $('#bdlg').classList.remove('open'));
+$('#bdlg').addEventListener('click', e => { if (e.target.id === 'bdlg') $('#bdlg').classList.remove('open'); });
+
+$('#bform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = getCode() || $('#bCode').value.trim();
+  const qty = parseFloat($('#bQty').value);
+  if (!(qty > 0)) { $('#bErr').textContent = '수량을 확인해 주세요.'; return; }
+  if (!code) { $('#bCodeBox').hidden = false; $('#bErr').textContent = '처음 한 번은 팀 코드가 필요합니다.'; return; }
+  $('#bGo').disabled = true;
+  const { error } = await sb.rpc('purchase_create', {
+    p_code: code, p_item: $('#bItem').value, p_qty: qty, p_unit: $('#bUnit').value,
+    p_site: $('#bSite').value, p_requester: $('#bWho').value,
+    p_need_by: $('#bNeed').value || null, p_note: $('#bNote').value
+  });
+  $('#bGo').disabled = false;
+  if (error) {
+    if ((error.message || '').includes('팀 코드')) { setCode(''); $('#bCodeBox').hidden = false; }
+    $('#bErr').textContent = error.message || '저장하지 못했습니다. 인터넷 연결을 확인해 주세요.'; return;
+  }
+  setCode(code);
+  $('#bdlg').classList.remove('open');
+  bfilter = 'open'; document.querySelectorAll('.bchip').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === 'open'));
+  loadBuy();
+});
+
+/* ── 관리자 처리 시트 (승인 / 반려 / 구매완료) ── */
+$('#bgrid').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-b]'); if (!btn) return;
+  const b = buys.find(x => x.id === btn.dataset.id); if (!b) return;
+  acting = { id: b.id, status: btn.dataset.b };
+  $('#adlgT').textContent = btn.dataset.b === '구매완료' ? '구매완료 처리' : btn.dataset.b;
+  $('#aSum').textContent = `${b.item} ${fmtQty(b.qty)}${b.unit} · ${b.site} · ${b.requester} 요청`;
+  $('#aNote').value = ''; $('#aCode').value = ''; $('#aErr').textContent = '';
+  $('#aNote').placeholder = btn.dataset.b === '반려' ? '반려 사유를 적어 주면 요청자가 알 수 있습니다' : btn.dataset.b === '구매완료' ? '예: 쿠팡 / 38,000원 / 내일 도착' : '';
+  $('#aCodeBox').hidden = !!getAdmin();
+  $('#aGo').textContent = btn.dataset.b === '반려' ? '반려하기' : btn.dataset.b === '구매완료' ? '구매완료로 표시' : '승인하기';
+  $('#adlg').classList.add('open');
+  setTimeout(() => $('#aWho').focus(), 30);
+});
+$('#aCancel').addEventListener('click', () => $('#adlg').classList.remove('open'));
+$('#adlg').addEventListener('click', e => { if (e.target.id === 'adlg') $('#adlg').classList.remove('open'); });
+
+$('#aform').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!acting) return;
+  const code = getAdmin() || $('#aCode').value.trim();
+  if (!code) { $('#aCodeBox').hidden = false; $('#aErr').textContent = '관리자 코드가 필요합니다.'; return; }
+  $('#aGo').disabled = true;
+  const { error } = await sb.rpc('purchase_set_status', {
+    p_admin_code: code, p_id: acting.id, p_status: acting.status, p_handler: $('#aWho').value, p_note: $('#aNote').value
+  });
+  $('#aGo').disabled = false;
+  if (error) {
+    if ((error.message || '').includes('관리자 코드')) { setAdmin(''); $('#aCodeBox').hidden = false; }
+    $('#aErr').textContent = error.message || '처리하지 못했습니다.'; return;
+  }
+  setAdmin(code);
+  $('#adlg').classList.remove('open'); acting = null; loadBuy();
+});
+
+document.querySelectorAll('.bchip').forEach(c => c.addEventListener('click', () => {
+  bfilter = c.dataset.f;
+  document.querySelectorAll('.bchip').forEach(x => x.setAttribute('aria-pressed', x === c));
+  renderBuy();
+}));
+$('#bq').addEventListener('input', renderBuy);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#bdlg').classList.remove('open'); $('#adlg').classList.remove('open'); } });
+
+/* 실시간: 다른 사람이 요청·승인하면 바로 반영 */
+let buyT;
+sb.channel('tool-purchase')
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'tool_purchase' }, () => { clearTimeout(buyT); buyT = setTimeout(loadBuy, 300); })
+  .subscribe();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadBuy(); });
+setInterval(renderBuy, 60000);
+
+/* ── 탭 전환: 주소 끝 #buy 면 구매 요청, 그 외엔 공구 위치 (링크를 #buy 로 공유하면 바로 구매 탭이 열림) ── */
+function route() {
+  const buy = location.hash === '#buy';
+  $('#toolHead').hidden = buy; $('#toolView').hidden = buy;
+  $('#buyHead').hidden = !buy; $('#buyView').hidden = !buy;
+  $('#tabTools').toggleAttribute('aria-current', !buy); if (!buy) $('#tabTools').setAttribute('aria-current', 'page');
+  $('#tabBuy').toggleAttribute('aria-current', buy); if (buy) $('#tabBuy').setAttribute('aria-current', 'page');
+  document.title = buy ? '구매 요청 · 공구 장부' : '공구 위치 장부';
+}
+window.addEventListener('hashchange', route);
+
+render(); loadAll(); loadBuy(); route();
 }
 </script>
 </body>
