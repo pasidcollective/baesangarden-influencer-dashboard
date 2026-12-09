@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1f4fd8">
+<title>공구 위치 장부</title>
+<meta name="claude:search" content="인테리어 공구를 빌릴 때마다 공구명, 출고처(공장·창고), 사용자 이름, 현재 위치를 적어 두는 공유 대여 장부입니다. 공구를 꼬리표 카드로 보여 주고, 사용 중·공장·창고별로 거르고 검색하며, 반납과 위치 변경 이력을 남깁니다. 공구 대여 대장, 장비 체크아웃 시트, 자산 위치 추적기와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 현장 작업자가 장갑 낀 손으로도 쓰는 단단하고 빠른 장부
+   IDEA: 공구에 매다는 노란 대여 꼬리표(tag) + 파란 작업복 색 장부
+   PICTURE: 지금 나가 있는 공구들이 꼬리표 카드로 쭉 걸려 있는 보드
+   COLOUR and TYPE: 코발트 #1f4fd8 필드, 꼬리표 노랑 #ffcf33, 잉크; Black Han Sans + Noto Sans KR
+   LAYOUT: 파란 상단 띠(제목·현황 숫자·등록 버튼) → 필터/검색 → 꼬리표 그리드 → 이력 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#0e1220);--card:light-dark(#fff,#171c2e);--ink:light-dark(#141821,#eef1f8);--mute:light-dark(#5b6272,#a3abbf);--line:light-dark(#dfe3ea,#2a3150);--blue:light-dark(#1f4fd8,#2c5cf0);--tag:#ffcf33;--tagink:#2a2100;--warn:light-dark(#c2410c,#ff8a4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:28px 0 26px}
+.top .row{display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(34px,6vw,52px)}
+.top p{margin:6px 0 0;color:#dbe4ff;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.stat{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px}
+.stat .big{font-size:clamp(30px,5vw,44px)}
+.stat span{display:block;font-size:14px;color:#dbe4ff}
+.stat.on{background:var(--tag);color:var(--tagink)}.stat.on span{color:var(--tagink)}
+.add{background:var(--tag);color:var(--tagink);font-size:17px;padding:0 22px;min-height:52px}
+.note{font-size:13px;color:#c6d3ff;margin-top:10px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="row">
+      <div><h1>공구 위치 장부</h1><p>빌릴 때 한 줄만 적으면, 지금 어디 있는지 모두가 압니다.</p></div>
+      <button class="add" id="openAdd">＋ 대여 등록</button>
+    </div>
+    <div class="stats">
+      <div class="stat on"><b class="big" id="nUse">–</b><span>현장 사용 중</span></div>
+      <div class="stat"><b class="big" id="nFac">–</b><span>공장 보관</span></div>
+      <div class="stat"><b class="big" id="nWh">–</b><span>창고 보관</span></div>
+    </div>
+    <div class="note" id="mode">장부 불러오는 중…</div>
+  </div>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:18px 0 6px}
+.chip{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;padding:12px 0 8px}
+.t{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px 22px;overflow:hidden}
+.t::before{content:"";position:absolute;inset:0 auto 0 0;width:8px;background:var(--line)}
+.t.use::before{background:var(--tag)}
+.t .hole{position:absolute;top:14px;right:14px;width:14px;height:14px;border-radius:50%;border:3px solid var(--line)}
+.t h3{margin:0 24px 4px 0;font-size:20px}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
+.t.use .badge{background:var(--tag);color:var(--tagink)}
+.t dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:12px 0;font-size:15px}
+.t dt{color:var(--mute)}.t dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.t .when{font-size:13px;color:var(--mute)}
+.t .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.t .acts button{flex:1 1 auto;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.t .acts .pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.empty{padding:40px 16px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
+.sample{font-size:13px;color:var(--mute);margin:0}
+</style>
+<main class="wrap">
+  <div class="bar" role="toolbar" aria-label="보기 필터">
+    <button class="chip" data-f="all" aria-pressed="true">전체</button>
+    <button class="chip" data-f="use" aria-pressed="false">사용 중</button>
+    <button class="chip" data-f="공장" aria-pressed="false">공장</button>
+    <button class="chip" data-f="창고" aria-pressed="false">창고</button>
+    <input class="search" id="q" type="search" placeholder="공구·사람·위치 검색 (예: 김지웅, 모현동)">
+  </div>
+    <div class="grid" id="grid" aria-live="polite"></div>
+</main>
+
+<style>
+.log{padding:24px 0 48px}
+.log h2{font-size:26px;margin-bottom:10px}
+.log ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.log li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.log time{color:var(--mute);white-space:nowrap;font-size:14px}
+</style>
+<section class="wrap log">
+  <h2>최근 이동 기록</h2>
+  <ol id="log"><li><time>–</time><span>기록이 아직 없습니다.</span></li></ol>
+</section>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(10,14,30,.55);display:none;align-items:end;justify-content:center;z-index:9;padding:12px}
+.dlg.open{display:flex}
+.sheet{background:var(--card);color:var(--ink);width:min(520px,100%);border-radius:18px;padding:22px;max-height:92vh;overflow:auto}
+.sheet h2{font-size:28px;margin-bottom:14px}
+.sheet label{display:block;font-weight:700;font-size:15px;margin:12px 0 6px}
+.sheet input,.sheet select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sheet .go{width:100%;margin-top:18px;background:var(--tag);color:var(--tagink);min-height:52px;font-size:17px}
+.sheet .x{width:100%;margin-top:8px;background:transparent;color:var(--mute)}
+.err{color:var(--warn);font-size:14px;min-height:1.4em;margin:8px 0 0}
+@media(min-width:700px){.dlg{align-items:center}}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <form class="sheet" id="form">
+    <h2 id="dlgT">대여 등록</h2>
+    <label for="fName">공구명</label>
+    <input id="fName" list="names" autocomplete="off" placeholder="예: 그라인더" required>
+    <datalist id="names"></datalist>
+    <div id="homeBox">
+      <label>원래 보관처</label>
+      <div class="seg" id="fHome"><button type="button" data-v="공장" aria-pressed="true">공장</button><button type="button" data-v="창고" aria-pressed="false">창고</button></div>
+    </div>
+    <label for="fUser">사용자 이름</label>
+    <input id="fUser" list="users" autocomplete="off" placeholder="예: 김지웅" required>
+    <datalist id="users"></datalist>
+    <label for="fLoc">현재 위치 (현장)</label>
+    <input id="fLoc" list="locs" autocomplete="off" placeholder="예: 모현동 현장" required>
+    <datalist id="locs"></datalist>
+    <div id="codeBox"><label for="fCode">팀 코드 (처음 한 번만)</label>
+    <input id="fCode" inputmode="numeric" autocomplete="off" placeholder="숫자 6자리"></div>
+    <p class="err" id="fErr"></p>
+    <button class="go" type="submit" id="fGo">저장</button>
+    <button class="x" type="button" id="fCancel">닫기</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+/* ───────────────────────────────────────────────────────────────
+   공구 위치 장부 (Supabase 버전)
+
+   [구조]
+   - 읽기: tool_item(공구 현황), tool_log(이동 기록) 표를 누구나 조회.
+   - 쓰기: 표에 직접 쓰지 못하게 막아 두고(RLS 정책 없음),
+           서버 함수 tool_checkout / tool_return 만 호출 가능.
+           함수가 '팀 코드'를 서버에서 검사하므로, 링크를 우연히 얻은
+           외부인은 보기만 되고 장부를 바꿀 수 없다.
+   - 실시간: Supabase Realtime 구독 → 누가 바꾸면 모든 폰에 즉시 반영.
+
+   [키 노출에 대해]
+   아래 anon 키는 '공개용' 키다. 이 키로 할 수 있는 일은
+   위 RLS·함수 권한이 허용한 것(조회 + 코드 검사 후 쓰기)뿐이다.
+   ─────────────────────────────────────────────────────────────── */
+const SUPABASE_URL = 'https://hxycdlpxcnymmymlvfcj.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh4eWNkbHB4Y255bW15bWx2ZmNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NzAwNjgsImV4cCI6MjExMDU0NjA2OH0.HYzkwtw1KRTECYSSY-HydMtFw7pge86HC14QbB5-2KY';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+const $ = s => document.querySelector(s);
+// DB에서 온 값은 사람이 입력한 글자 → HTML로 해석되지 않게 반드시 이스케이프
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let tools = [], logs = [], filter = 'all', editing = null, home = '공장';
+
+/* 팀 코드: 한 번 맞게 입력하면 이 폰(브라우저)에 기억 → 다음부터는 묻지 않음 */
+const CODE_KEY = 'toolTeamCode';
+const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
+const setCode = v => { try { v ? localStorage.setItem(CODE_KEY, v) : localStorage.removeItem(CODE_KEY); } catch (e) {} };
+
+/* 시간 표시: 현장에서는 '12분 전'처럼 상대시간이 더 빨리 읽힌다 */
+function ago(iso) {
+  if (!iso) return '';
+  const ms = new Date(iso).getTime(), m = Math.round((Date.now() - ms) / 60000);
+  if (m < 1) return '방금';
+  if (m < 60) return m + '분 전';
+  if (m < 60 * 24) return Math.round(m / 60) + '시간 전';
+  const d = new Date(ms);
+  return (d.getMonth() + 1) + '.' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+/* ── 화면 그리기 ── */
+function render() {
+  const using = t => t.status === '사용중';
+  $('#nUse').textContent = tools.filter(using).length;
+  $('#nFac').textContent = tools.filter(t => !using(t) && t.home === '공장').length;
+  $('#nWh').textContent = tools.filter(t => !using(t) && t.home === '창고').length;
+
+  const q = $('#q').value.trim().toLowerCase();
+  let list = tools.filter(t =>
+    filter === 'all' ? true : filter === 'use' ? using(t) : !using(t) && t.home === filter);
+  if (q) list = list.filter(t => [t.name, t.user_name, t.location, t.home].join(' ').toLowerCase().includes(q));
+  // 사용 중 먼저, 그 안에서는 최근에 움직인 순서
+  list.sort((a, b) => using(b) - using(a) || new Date(b.updated_at) - new Date(a.updated_at));
+
+  $('#grid').innerHTML = list.length ? list.map(t => {
+    const u = using(t);
+    return `<article class="t ${u ? 'use' : ''}"><i class="hole"></i>
+      <h3>${esc(t.name)}</h3>
+      <span class="badge">${u ? '현장 사용 중' : esc(t.home) + ' 보관'}</span>
+      <dl>
+        <dt>현재 위치</dt><dd>${esc(u ? t.location : t.home)}</dd>
+        <dt>사용자</dt><dd>${u ? esc(t.user_name) : '—'}</dd>
+        <dt>보관처</dt><dd>${esc(t.home)}</dd>
+      </dl>
+      <div class="when">${esc(ago(t.updated_at))} 갱신</div>
+      <div class="acts">
+        ${u ? `<button data-a="move" data-id="${esc(t.id)}">위치·사용자 변경</button><button class="pri" data-a="ret" data-id="${esc(t.id)}">${esc(t.home)}로 반납</button>`
+            : `<button class="pri" data-a="lend" data-id="${esc(t.id)}">빌려가기</button>`}
+      </div></article>`;
+  }).join('') : `<div class="empty">${tools.length ? '조건에 맞는 공구가 없습니다.' : '아직 등록된 공구가 없습니다. ＋ 대여 등록으로 첫 공구를 적어 주세요.'}</div>`;
+
+  // 자동완성 목록: 이미 쓴 이름을 다시 고르게 해서 같은 공구가 오타로 둘이 되는 걸 막는다
+  const opts = arr => [...new Set(arr.filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
+  $('#names').innerHTML = opts(tools.map(t => t.name));
+  $('#users').innerHTML = opts(tools.map(t => t.user_name).concat(logs.map(l => l.user_name)));
+  $('#locs').innerHTML = opts(tools.map(t => t.location).concat(logs.map(l => l.location)).filter(v => v !== '공장' && v !== '창고'));
+}
+function renderLog() {
+  $('#log').innerHTML = logs.length ? logs.slice(0, 40).map(l =>
+    `<li><time>${esc(ago(l.at))}</time><span><b>${esc(l.tool_name)}</b> · ${esc(l.action)} — ${esc(l.user_name || '')}${l.user_name ? ' / ' : ''}${esc(l.location)}</span></li>`).join('')
+    : '<li><time>–</time><span>기록이 아직 없습니다.</span></li>';
+}
+
+/* ── 데이터 불러오기 ── */
+async function loadAll() {
+  const [a, b] = await Promise.all([
+    sb.from('tool_item').select('*'),
+    sb.from('tool_log').select('*').order('at', { ascending: false }).limit(60)
+  ]);
+  if (a.error || b.error) { $('#mode').textContent = '장부를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'; return; }
+  tools = a.data; logs = b.data;
+  $('#mode').textContent = '공유 장부 · 누가 바꿔도 모두에게 바로 반영됩니다.';
+  render(); renderLog();
+}
+
+/* 실시간: 표가 바뀌면 다시 읽는다. 연속 변경이 몰려도 0.3초 모아서 한 번만 읽도록 디바운스 */
+let reloadT;
+const reload = () => { clearTimeout(reloadT); reloadT = setTimeout(loadAll, 300); };
+sb.channel('tool-ledger')
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'tool_item' }, reload)
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'tool_log' }, reload)
+  .subscribe();
+// 폰 화면을 껐다 켜면 실시간 연결이 끊겼을 수 있으니 돌아올 때 한 번 새로 읽기
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadAll(); });
+
+/* ── 등록 시트 ── mode: 'new' 새 대여 | 'lend' 보관 중 공구 빌리기 | 'move' 위치 변경 */
+function openSheet(mode, t) {
+  editing = t || null;
+  $('#fErr').textContent = '';
+  $('#dlgT').textContent = mode === 'move' ? '위치·사용자 변경' : '대여 등록';
+  $('#fName').value = t ? t.name : '';
+  $('#fName').readOnly = !!t;
+  $('#homeBox').hidden = !!t;   // 이미 있는 공구는 보관처가 정해져 있음
+  $('#fUser').value = mode === 'move' ? t.user_name : '';
+  $('#fLoc').value = mode === 'move' ? t.location : '';
+  $('#codeBox').hidden = !!getCode();
+  $('#fCode').value = '';
+  setHome(t ? t.home : '공장');
+  $('#dlg').classList.add('open');
+  setTimeout(() => (t ? $('#fUser') : $('#fName')).focus(), 30);
+}
+function closeSheet() { $('#dlg').classList.remove('open'); editing = null; }
+function setHome(v) { home = v; document.querySelectorAll('#fHome button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
+
+/* 서버 오류 메시지를 현장 사람이 이해할 말로 바꾸기. 코드가 틀렸으면 기억한 코드를 지운다 */
+function friendly(err) {
+  const m = (err && err.message) || '';
+  if (m.includes('팀 코드')) { setCode(''); $('#codeBox').hidden = false; return '팀 코드가 맞지 않습니다. 다시 입력해 주세요.'; }
+  return m || '저장하지 못했습니다. 인터넷 연결을 확인해 주세요.';
+}
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('#fName').value.trim(), user = $('#fUser').value.trim(), loc = $('#fLoc').value.trim();
+  const code = getCode() || $('#fCode').value.trim();
+  if (!name || !user || !loc) { $('#fErr').textContent = '공구명, 사용자, 위치를 모두 적어 주세요.'; return; }
+  if (!code) { $('#codeBox').hidden = false; $('#fErr').textContent = '처음 한 번은 팀 코드가 필요합니다.'; return; }
+  $('#fGo').disabled = true;
+  // 같은 이름 보관 중 공구 재사용·로그 기록은 서버 함수가 한 번에 처리(트랜잭션)
+  const { error } = await sb.rpc('tool_checkout', {
+    p_code: code, p_tool_id: editing ? editing.id : null,
+    p_name: name, p_home: home, p_user: user, p_location: loc
+  });
+  $('#fGo').disabled = false;
+  if (error) { $('#fErr').textContent = friendly(error); return; }
+  setCode(code);    // 성공했으면 이 폰에 코드 기억
+  closeSheet(); loadAll();
+});
+
+/* 카드 버튼 (이벤트 위임: 카드를 다시 그려도 연결이 유지됨) */
+$('#grid').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const t = tools.find(x => x.id === b.dataset.id); if (!t) return;
+  if (b.dataset.a !== 'ret') return openSheet(b.dataset.a, t);
+  if (!getCode()) return openSheet('move', t);   // 코드가 없으면 시트에서 먼저 받기
+  b.disabled = true;
+  const { error } = await sb.rpc('tool_return', { p_code: getCode(), p_tool_id: t.id });
+  if (error) { b.disabled = false; b.textContent = friendly(error); return; }
+  loadAll();
+});
+
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  filter = c.dataset.f;
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c));
+  render();
+}));
+$('#q').addEventListener('input', render);
+$('#openAdd').addEventListener('click', () => openSheet('new'));
+$('#fCancel').addEventListener('click', closeSheet);
+$('#fHome').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setHome(b.dataset.v); });
+$('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+setInterval(() => { render(); renderLog(); }, 60000);   // '몇 분 전' 갱신
+
+render(); loadAll();
+}
+</script>
+</body>
+</html>
